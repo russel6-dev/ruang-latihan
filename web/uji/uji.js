@@ -6,12 +6,15 @@ const MODEL_DIR = '../models/';
 const CACHE = 'rl-model-v1';
 const LABEL = { vocals: 'Vokal', drums: 'Drum', bass: 'Bass', guitar: 'Gitar', piano: 'Piano/Keys', other: 'Lainnya' };
 
-ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+ort.env.wasm.wasmPaths = new URL('ort/', location.href).href;
 ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
 
-let info = null, session = null, engine = '', gpuName = '-';
+let info = null, session = null, engine = '', gpuName = '-', gpuExtra = '', gpuError = '';
+// Catatan percobaan GPU sebelumnya (kalau tadi pindah ke CPU karena kelamaan)
+let prevGpu = '';
+try { prevGpu = sessionStorage.getItem('gpuAttempt') || ''; } catch { /* abaikan */ }
 let duration = 30;
-const forceCpu = new URLSearchParams(location.search).has('cpu');
+let wantGpu = !new URLSearchParams(location.search).has('cpu');
 const tick = () => new Promise((r) => setTimeout(r, 30)); // kasih waktu layar buat update
 const fmtS = (s) => (s >= 60 ? `${Math.floor(s / 60)} mnt ${Math.round(s % 60)} dtk` : `${s.toFixed(1)} dtk`);
 
@@ -19,12 +22,16 @@ const fmtS = (s) => (s >= 60 ? `${Math.floor(s / 60)} mnt ${Math.round(s % 60)} 
 async function checkDevice() {
   $('cores').textContent = `${navigator.hardwareConcurrency || '?'} core`;
   $('mem').textContent = navigator.deviceMemory ? `±${navigator.deviceMemory} GB+` : 'nggak diketahui';
+  $('mt').innerHTML = self.crossOriginIsolated ? `<span class="ok">✅ ${ort.env.wasm.numThreads} inti</span>` : '<span class="bad">❌ 1 inti</span> <small>(muat ulang halaman)</small>';
+  for (const b of $('epSeg').children) b.classList.toggle('on', (b.dataset.v === 'gpu') === wantGpu);
   try {
     const adapter = await navigator.gpu?.requestAdapter();
     if (adapter) {
       const i = adapter.info || {};
       gpuName = [i.vendor, i.architecture, i.description].filter(Boolean).join(' ') || 'ada';
       $('gpu').innerHTML = `<span class="ok">✅ Bisa</span> <small>${gpuName}</small>`;
+      const lim = adapter.limits || {};
+      gpuExtra = `f16:${adapter.features?.has('shader-f16') ? 'ya' : 'tidak'}, maxBuffer:${Math.round((lim.maxBufferSize || 0) / 1048576)}MB, maxStorage:${Math.round((lim.maxStorageBufferBindingSize || 0) / 1048576)}MB`;
     } else {
       $('gpu').innerHTML = '<span class="bad">❌ Nggak tersedia</span> <small>(pakai CPU, lebih lambat)</small>';
     }
@@ -76,16 +83,20 @@ async function loadModel() {
     const externalData = files.slice(1).map((f) => ({ path: f, data: bufs[f] }));
     const tryCreate = (ep) => ort.InferenceSession.create(bufs['demucs.onnx'], { executionProviders: [ep], externalData, graphOptimizationLevel: 'all' });
     try {
-      if (!navigator.gpu || forceCpu) throw new Error('no webgpu');
+      if (!wantGpu) throw new Error('dipilih CPU');
+      if (!navigator.gpu) throw new Error('WebGPU nggak ada');
       session = await tryCreate('webgpu');
       engine = 'GPU HP (WebGPU)';
     } catch (err) {
       console.warn('WebGPU gagal, pakai CPU', err);
+      if (wantGpu) gpuError = String(err?.message || err).slice(0, 300);
       session = await tryCreate('wasm');
       engine = `CPU HP (WASM, ${ort.env.wasm.numThreads} thread)`;
     }
     $('modelBar').style.width = '100%';
-    $('modelInfo').innerHTML = `<span class="ok">✅ Model siap</span> · ${totalMB.toFixed(0)} MB · mesin: <b>${engine}</b>`;
+    $('modelInfo').innerHTML = `<span class="ok">✅ Model siap</span> · ${totalMB.toFixed(0)} MB · mesin: <b>${engine}</b>`
+      + (gpuError ? `<br><span class="bad">GPU gagal: ${gpuError.replace(/</g, '&lt;')}</span>` : '');
+    for (const b of $('epSeg').children) b.disabled = true;
     $('pick').disabled = false;
   } catch (err) {
     $('modelInfo').innerHTML = `<span class="bad">❌ ${err.message}</span>`;
@@ -131,7 +142,8 @@ async function run(file) {
   const timer = setInterval(() => {
     show();
     // Potongan pertama di GPU kelamaan -> tawarkan CPU
-    if (engine.startsWith('GPU') && firstPending && performance.now() - tFirst > 150000) $('useCpu').hidden = false;
+    if (engine.startsWith('GPU') && firstPending && performance.now() - tFirst > 240000) { $('useCpu').hidden = false; $('copyFail').hidden = false; }
+    lastStage = `${stage.split('\n').pop()} · ${fmtS((performance.now() - t00) / 1000)}`;
   }, 1000);
   let firstPending = false, tFirst = 0;
   try {
@@ -156,6 +168,7 @@ async function run(file) {
     const songSec = N / info.samplerate;
     const t0 = performance.now();
     let first = 0, modelMs = 0;
+    chunkTimes = [];
     firstPending = true; tFirst = t0;
     stage = `✅ Lagu terbaca (${Math.round(songSec)} dtk)\nPotongan 1/${offsets.length}: ${engine.startsWith('GPU') ? 'GPU lagi nyiapin diri (sekali aja, bisa 1–3 menit)…' : 'memproses…'}`;
     show(); await tick();
@@ -182,6 +195,7 @@ async function run(file) {
       }
       for (let i = 0; i < cl; i++) sumW[off + i] += weight[i];
       if (k === 0) { first = performance.now() - t0; firstPending = false; $('useCpu').hidden = true; }
+      chunkTimes.push(((performance.now() - t0) / 1000).toFixed(1));
       $('runBar').style.width = `${((k + 1) / offsets.length) * 100}%`;
       stage = k + 1 < offsets.length ? `Memproses potongan ${k + 2}/${offsets.length}` : 'Merapikan hasil…';
       show(); await tick();
@@ -195,6 +209,8 @@ async function run(file) {
   } catch (err) {
     console.error(err);
     $('runStatus').innerHTML = `<span class="bad">❌ Gagal (${stage.split('\n').pop()}): ${err.message}</span>`;
+    lastError = String(err?.message || err).slice(0, 300);
+    $('copyFail').hidden = false;
     if (engine.startsWith('GPU')) $('useCpu').hidden = false;
   } finally {
     clearInterval(timer);
@@ -202,6 +218,17 @@ async function run(file) {
     $('pick').disabled = false;
     try { await wake?.release(); } catch { /* abaikan */ }
   }
+}
+
+let lastStage = '', lastError = '', chunkTimes = [];
+function baseReport() {
+  return [
+    `HP: ${navigator.userAgent}`,
+    `GPU: ${gpuName}${gpuExtra ? ` (${gpuExtra})` : ''}`,
+    `Mesin: ${engine || '-'} · isolasi: ${self.crossOriginIsolated ? 'ya' : 'tidak'}`,
+    gpuError ? `GPU gagal disiapin: ${gpuError}` : '',
+    prevGpu ? `Percobaan GPU sebelumnya: ${prevGpu}` : '',
+  ].filter(Boolean);
 }
 
 function wav(chs, sr) {
@@ -239,9 +266,8 @@ function showResult(r) {
   });
   $('report').value = [
     'HASIL UJI KECEPATAN (Latihan Band)',
-    `HP: ${navigator.userAgent}`,
-    `GPU: ${gpuName}`,
-    `Mesin: ${engine}`,
+    ...baseReport(),
+    `Selesai potongan ke- (dtk): ${chunkTimes.join(', ')}`,
     `Proses: ${Math.round(sec)} dtk lagu dalam ${r.total.toFixed(1)} dtk (${r.chunks} potongan)`,
     `Potongan pertama: ${r.first.toFixed(1)} dtk, rata-rata berikutnya: ${avg.toFixed(2)} dtk`,
     `Waktu model saja: ${(r.modelMs / 1000).toFixed(1)} dtk`,
@@ -261,7 +287,21 @@ $('durSeg').onclick = (e) => {
   for (const b of $('durSeg').children) b.classList.toggle('on', Number(b.dataset.v) === v);
 };
 $('pick').onclick = () => $('file').click();
-$('useCpu').onclick = () => { location.href = `${location.pathname}?cpu`; };
+$('useCpu').onclick = () => {
+  try { sessionStorage.setItem('gpuAttempt', `macet/kelamaan di "${lastStage}"`); } catch { /* abaikan */ }
+  location.href = `${location.pathname}?cpu`;
+};
+$('epSeg').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  wantGpu = b.dataset.v === 'gpu';
+  for (const x of $('epSeg').children) x.classList.toggle('on', x === b);
+};
+$('copyFail').onclick = async () => {
+  const txt = ['LAPORAN GAGAL / MACET (Latihan Band)', ...baseReport(), `Tahap terakhir: ${lastStage}`, lastError ? `Error: ${lastError}` : '', `Selesai potongan ke- (dtk): ${chunkTimes.join(', ') || '-'}`].filter(Boolean).join('\n');
+  try { await navigator.clipboard.writeText(txt); } catch { prompt('Salin teks ini:', txt); }
+  $('copyFail').textContent = 'Tersalin ✅ — tempel di chat';
+};
 $('file').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) run(f); };
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText($('report').value); $('copy').textContent = 'Tersalin ✅'; }

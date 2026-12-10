@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Uji Kecepatan · Latihan Band</title>
   <meta name="theme-color" content="#101217">
+  <script>
+    // Aktifin mode banyak inti CPU: pasang service worker isolasi, lalu muat ulang sekali.
+    if (!self.crossOriginIsolated && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('coi-sw.js', { scope: './' }).then(() => navigator.serviceWorker.ready).then(() => {
+        let n = 0; try { n = Number(sessionStorage.getItem('coiReload') || 0); } catch {}
+        if (n < 2) { try { sessionStorage.setItem('coiReload', String(n + 1)); } catch {} location.reload(); }
+      }).catch(() => {});
+    }
+  </script>
   <style>
     :root { --bg:#101217; --surface:#191c23; --s2:#222631; --line:#2c313d; --text:#eceef3; --muted:#8b92a3; --accent:#ffb020; --ok:#34d399; --bad:#f87171; }
     * { box-sizing: border-box; }
@@ -45,10 +54,16 @@
     <div class="row"><span>GPU (WebGPU)</span><b id="gpu">ngecek…</b></div>
     <div class="row"><span>Prosesor</span><b id="cores">-</b></div>
     <div class="row"><span>Memori (perkiraan)</span><b id="mem">-</b></div>
+    <div class="row"><span>Banyak inti CPU</span><b id="mt">-</b></div>
   </div>
 
   <div class="card">
     <h2>2. Model AI</h2>
+    <div class="row"><span>Mesin</span></div>
+    <div class="seg" id="epSeg">
+      <button data-v="gpu" class="on">GPU (coba dulu)</button>
+      <button data-v="cpu">CPU</button>
+    </div>
     <p class="status" id="modelInfo">Model dipakai sekali unduh, lalu disimpan di HP.</p>
     <div class="bar"><div id="modelBar"></div></div>
     <button id="loadModel">Unduh & siapkan model</button>
@@ -66,6 +81,7 @@
     <div class="bar"><div id="runBar"></div></div>
     <p class="status" id="runStatus"></p>
     <button class="ghost" id="useCpu" hidden>Kelamaan / macet? Ulang pakai CPU</button>
+    <button class="ghost" id="copyFail" hidden>Salin laporan gagal / macet</button>
     <div class="warn" id="dontClose" hidden>⚠️ Jangan tutup atau minimize halaman ini selama proses. HP mungkin agak anget, itu normal.</div>
   </div>
 
@@ -87,7 +103,7 @@
   </div>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js"></script>
+<script src="ort/ort.webgpu.min.js"></script>
 <script type="module" src="uji.js"></script>
 </body>
 </html>
