@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FxGen · NUX MG-300</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141210;--panel:#1f1c19;--line:#34302b;--ink:#f3eee8;--dim:#a79f95;--acc:#e8873a;
+--NR:#9aa3ad;--CMP:#e07a5f;--EFX:#c45be0;--AMP:#2fbf86;--CAB:#c9c2b8;--MOD:#8fa2ff;--DLY:#e0b84a;--RVB:#3fb6e8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+main{max-width:980px;margin:0 auto;padding:16px 16px 60px}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:8px 0 4px;font-weight:800}
+h2{font-size:19px;margin:28px 0 10px}
+p{margin:6px 0}
+.sub{color:var(--dim);max-width:62ch}
+.top{padding:18px;border-radius:18px;background:linear-gradient(135deg,#2a1d12,#1a1612 60%);border:1px solid var(--line)}
+.nav{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 10px;font-size:14px}
+.nav a{color:inherit;opacity:.75;text-decoration:none}
+.tabs{display:flex;gap:8px;margin:12px 0 0;flex-wrap:wrap}
+.tabs a{padding:8px 14px;border-radius:99px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px;background:#0006}
+.tabs a[aria-current]{background:var(--acc);border-color:var(--acc);color:#1b0f05;font-weight:700}
+select{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#100e0c;padding:8px 10px;font-size:16px;width:100%}
+select:focus-visible{outline:3px solid #fff8;outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.chain{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.blk{border-top:4px solid var(--c)}
+.blk.off{opacity:.45}
+.hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hd b{color:var(--c);font-size:17px;width:3em;flex:none}
+.hd .model{font-weight:800;font-size:18px;letter-spacing:.02em}
+.hd .st{margin-left:auto;font-size:13px;color:var(--dim)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin-top:8px;font-size:15px}
+.kv span:nth-child(odd){color:var(--dim)}
+.kv span:nth-child(even){font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.note{margin-top:12px;color:var(--dim);font-size:15px}
+.msg{padding:10px 12px;border-radius:10px;background:#2b2620;font-size:15px;margin-top:12px}
+ol{padding-left:1.3em}li{margin:4px 0}
+.small{font-size:14px;color:var(--dim)}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <nav class="nav"><a href="../">&larr; Latihan Band</a></nav>
+  <h1>FxGen</h1>
+  <p class="sub">Settingan efek per lagu untuk NUX MG-300. Pedal ini tidak punya Bluetooth, jadi nilainya dimasukkan sendiri di pedal (atau di QuickTone di komputer).</p>
+  <nav class="tabs" aria-label="Pilih alat"><a href="./">Pocket Amp</a><a aria-current="page">NUX MG-300</a></nav>
+</div>
+
+<h2>Lagu</h2>
+<div class="card">
+  <select id="lib" aria-label="Pilih lagu"></select>
+  <p class="note" id="songNote"></p>
+</div>
+
+<h2>Urutan efek</h2>
+<div class="chain" id="chain"></div>
+<div class="msg">Semua nilai skala 0 sampai 100 dan masih perkiraan, jadi setel lagi dengan telinga. Nama parameter di layar bisa sedikit berbeda tergantung versi firmware pedal.</div>
+
+<h2>Cara memasukkan ke pedal</h2>
+<div class="card">
+  <ol>
+    <li>Pilih preset kosong yang mau diisi, lalu tekan <b>EDIT</b>.</li>
+    <li>Pindah modul dengan tombol <b>GROUP/MODULE</b> kiri dan kanan.</li>
+    <li>Putar <b>SELECT</b> untuk menyalakan atau mematikan modul dan memilih model.</li>
+    <li>Atur parameternya dengan knob <b>GAIN</b>, <b>LEVEL</b> dan <b>MASTER</b>. Kalau modul punya lebih dari tiga parameter, layar menampilkan halaman berikutnya.</li>
+    <li>Tekan <b>SAVE</b>, beri nama lagu, lalu SAVE lagi.</li>
+  </ol>
+  <p class="small">Lebih cepat lewat komputer: sambungkan kabel USB ke aplikasi NUX QuickTone, lalu ketik nilainya di layar editor.</p>
+</div>
+</main>
+<script>
+{
+const ORDER=['NR','CMP','EFX','AMP','CAB','MOD','DLY','RVB'];
+const NAMA={NR:'Noise gate',CMP:'Kompresor',EFX:'Drive',AMP:'Ampli',CAB:'Kabinet (IR)',MOD:'Modulasi',DLY:'Delay',RVB:'Reverb'};
+const S=(name,note,b)=>({name,note,b});
+const LIB=[
+S('Sheila on 7 - Seberapa Pantas (bait, crunch)','Crunch tipis dari ampli, chorus halus. Petik dengan tenaga sedang.',{
+ NR:['NR',{SENS:30,DECAY:40}],
+ AMP:['BRIT BLUES',{GAIN:40,PRES:50,LEVEL:60,BASS:50,MIDDLE:60,TREB:60}],
+ CAB:['G12M 412',{LEVEL:60,'LOW CUT':10,'HIGH CUT':85}],
+ MOD:['CE-1',{INTEN:20,DEPTH:40,RATE:15}],
+ RVB:['ROOM',{DECAY:35,TONE:50,LEVEL:25}]}),
+S('Sheila on 7 - Seberapa Pantas (reff dan melodi)','Overdrive didorong, delay pendek untuk melodi.',{
+ NR:['NR',{SENS:35,DECAY:40}],
+ EFX:['T SCREAMER',{DRIVE:30,TONE:55,LEVEL:70}],
+ AMP:['BRIT BLUES',{GAIN:55,PRES:50,LEVEL:60,BASS:50,MIDDLE:65,TREB:60}],
+ CAB:['G12M 412',{LEVEL:60,'LOW CUT':10,'HIGH CUT':85}],
+ DLY:['DIGI DELAY',{'E.LEVEL':25,'F.BACK':25,'D.TIME':45}],
+ RVB:['ROOM',{DECAY:35,TONE:50,LEVEL:25}]}),
+S('Clean jernih (pop, akustik-ish)','Bersih dan lebar, cocok untuk arpeggio.',{
+ CMP:['COMP',{SUSTAIN:40,LEVEL:55}],
+ AMP:['TWIN RVB',{GAIN:25,BRIGHT:50,LEVEL:60,BASS:45,MIDDLE:50,TREB:60}],
+ CAB:['TWIN 212',{LEVEL:60,'LOW CUT':10,'HIGH CUT':90}],
+ MOD:['CE-1',{INTEN:30,DEPTH:40,RATE:25}],
+ RVB:['HALL',{DECAY:45,LEVEL:30}]}),
+S('Crunch rock 90an','Boost di depan ampli kelas A, delay analog tipis.',{
+ EFX:['RC BST',{GAIN:50,VOL:60,BASS:50,TREBLE:55}],
+ AMP:['CLASS A30',{GAIN:55,CUT:40,LEVEL:60,BASS:55,TREB:60}],
+ CAB:['BLUE 212',{LEVEL:60,'LOW CUT':10,'HIGH CUT':85}],
+ DLY:['ANALOG DELAY',{RATE:35,ECHO:20,INTEN:20}],
+ RVB:['SPRING',{DECAY:35,LEVEL:25}]}),
+S('Distorsi rock / metal','Overdrive dipakai sebagai pengencang, gain utama dari ampli.',{
+ NR:['NR',{SENS:55,DECAY:30}],
+ EFX:['T SCREAMER',{DRIVE:10,TONE:55,LEVEL:80}],
+ AMP:['DUAL RECT',{GAIN:70,PRES:50,LEVEL:55,BASS:60,MIDDLE:40,TREB:60}],
+ CAB:['RECT 412',{LEVEL:60,'LOW CUT':20,'HIGH CUT':80}],
+ RVB:['ROOM',{DECAY:25,TONE:45,LEVEL:15}]}),
+S('Lead melodi (sustain + delay)','Mid lebih maju supaya melodi terdengar di atas band.',{
+ NR:['NR',{SENS:40,DECAY:40}],
+ EFX:['T SCREAMER',{DRIVE:45,TONE:60,LEVEL:65}],
+ AMP:['PLEXI 100',{GAIN:65,PRES:50,LEVEL:60,BASS:50,MIDDLE:65,TREB:60}],
+ CAB:['GREEN 412',{LEVEL:60,'LOW CUT':15,'HIGH CUT':85}],
+ DLY:['DIGI DELAY',{'E.LEVEL':30,'F.BACK':30,'D.TIME':45}],
+ RVB:['HALL',{DECAY:50,LEVEL:30}]})];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('lib').innerHTML=LIB.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');
+function render(){
+  const s=LIB[+$('lib').value];
+  $('songNote').textContent=s.note;
+  $('chain').innerHTML=ORDER.map(k=>{
+    const v=s.b[k];
+    if(!v)return `<div class="card blk off" style="--c:var(--${k})"><div class="hd"><b>${k}</b><span class="model">${NAMA[k]}</span><span class="st">Mati</span></div></div>`;
+    const kv=Object.entries(v[1]).map(([p,n])=>`<span>${esc(p)}</span><span>${n}</span>`).join('');
+    return `<div class="card blk" style="--c:var(--${k})"><div class="hd"><b>${k}</b><span class="model">${esc(v[0])}</span><span class="st">Nyala</span></div><div class="kv">${kv}</div></div>`;
+  }).join('');
+}
+$('lib').onchange=render;render();
+window.__MG300={LIB,ORDER};
+}
+</script>
+</body>
+</html>
