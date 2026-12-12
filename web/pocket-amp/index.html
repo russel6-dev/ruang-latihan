@@ -91,6 +91,33 @@ ol{padding-left:1.3em}li{margin:4px 0}
   <div class="msg" id="askMsg"></div>
 </div>
 
+<!--CARI-HTML-BEGIN-->
+<h2>Cari settingan</h2>
+<style>
+.cari-q{width:100%}
+.cari-hasil{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.cari-hasil:empty{display:none}
+.cari-hasil button{text-align:left;width:100%;display:flex;justify-content:space-between;gap:10px}
+.cari-hasil button small{opacity:.7;white-space:nowrap}
+.cari-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.cari-grid label{display:flex;flex-direction:column;gap:4px;font-size:.85rem}
+.cari-grid select,.cari-grid input{width:100%}
+#btnCari{width:100%}
+</style>
+<div class="card">
+  <input type="search" id="cariQ" class="cari-q" placeholder="Cari judul lagu atau band" aria-label="Cari judul lagu atau band" autocomplete="off">
+  <div class="cari-hasil" id="cariHasil"></div>
+  <div class="cari-grid">
+    <label>Genre<select id="cariGenre"></select></label>
+    <label>Tempo (BPM)<input type="number" id="cariBpm" min="40" max="240" value="100" inputmode="numeric"></label>
+    <label>Bagian lagu<select id="cariPart"></select></label>
+  </div>
+  <button class="main" id="btnCari">Buat settingan</button>
+  <div class="msg" id="cariMsg"></div>
+  <p class="small">Tanpa internet dan tanpa AI: settingan disusun dari aturan per genre, lalu disesuaikan dengan bagian lagu. Waktu delay dihitung dari tempo. Daftar lagu dan BPM-nya perkiraan, setel lagi dengan telinga.</p>
+</div>
+<!--CARI-HTML-END-->
+
 <h2>Rantai efek</h2>
 <div class="chain" id="chain"></div>
 
@@ -370,6 +397,89 @@ Jawab HANYA JSON tanpa teks lain, bentuknya:
   $('btnAsk').disabled=false;
 };
 
+/*CARI-BEGIN*/
+/* Cari settingan tanpa AI: aturan per genre + bagian lagu, sama untuk semua pedal. */
+const CARI_GENRE={
+ pop:{n:'Pop / ballad',amp:'clean',drive:22,comp:1,mod:'chorus',modMix:30,dly:'digital',dlyMix:20,dlyFb:20,rev:'hall',revMix:30,bass:45,mid:50,treble:60},
+ poprock:{n:'Pop rock band',amp:'crunch',drive:45,gate:30,dly:'digital',dlyMix:15,dlyFb:20,rev:'room',revMix:20,bass:50,mid:60,treble:60},
+ rock90:{n:'Rock / alternatif 90an',amp:'crunch',drive:58,boost:1,boostDrive:30,gate:35,dly:'analog',dlyMix:15,dlyFb:20,rev:'room',revMix:15,bass:55,mid:60,treble:60},
+ hardrock:{n:'Hard rock klasik',amp:'hi',drive:65,boost:1,boostDrive:25,gate:35,dly:'analog',dlyMix:15,dlyFb:25,rev:'room',revMix:15,bass:55,mid:65,treble:60},
+ metal:{n:'Metal / cadas',amp:'metal',drive:72,boost:1,boostDrive:10,gate:60,rev:'room',revMix:10,bass:60,mid:40,treble:62},
+ punk:{n:'Punk / pop punk',amp:'hi',drive:70,gate:45,rev:'room',revMix:10,bass:60,mid:55,treble:62},
+ blues:{n:'Blues',amp:'warm',drive:40,boost:1,boostDrive:35,dly:'analog',dlyMix:15,dlyFb:15,rev:'spring',revMix:25,bass:50,mid:60,treble:55},
+ funk:{n:'Funk / R&B',amp:'clean',drive:15,comp:1,mod:'phaser',modMix:30,rev:'room',revMix:15,bass:40,mid:50,treble:65},
+ jazz:{n:'Jazz',amp:'warm',drive:15,rev:'room',revMix:20,bass:55,mid:50,treble:40},
+ reggae:{n:'Reggae / ska',amp:'clean',drive:20,dly:'tape',dlyMix:25,dlyFb:35,rev:'spring',revMix:25,bass:40,mid:55,treble:65},
+ melayu:{n:'Dangdut / Melayu',amp:'clean',drive:20,comp:1,mod:'chorus',modMix:35,dly:'digital',dlyMix:25,dlyFb:25,rev:'hall',revMix:30,bass:45,mid:55,treble:62},
+ indie:{n:'Indie / shoegaze',amp:'crunch',drive:45,mod:'chorus',modMix:35,dly:'tape',dlyMix:35,dlyFb:45,rev:'hall',revMix:45,bass:50,mid:50,treble:55}
+};
+const CARI_PART={intro:{n:'Intro',drive:-10,dlyMix:5},bait:{n:'Bait',drive:-10},reff:{n:'Reff',drive:8},solo:{n:'Melodi / solo',drive:8,boost:1,mid:10,dlyMix:12,vol:5,dotted:1}};
+/* Judul, genre, perkiraan BPM. Semua nilai perkiraan. */
+const CARI_SONGS=[
+ ['Sheila on 7 - Seberapa Pantas','poprock',128],['Sheila on 7 - Dan','pop',76],['Sheila on 7 - Melompat Lebih Tinggi','poprock',140],
+ ['Peterpan - Mungkin Nanti','poprock',124],['Noah - Separuh Aku','pop',76],['Dewa 19 - Kangen','pop',70],
+ ['Dewa 19 - Separuh Nafas','rock90',124],['Gigi - Nakal','rock90',130],['Slank - Ku Tak Bisa','blues',80],
+ ['Padi - Begitu Indah','pop',72],['Ungu - Cinta dalam Hati','poprock',82],['Jamrud - Pelangi di Matamu','hardrock',80],
+ ['Naif - Posesif','poprock',120],['Kotak - Pelan-Pelan Saja','poprock',75],["d'Masiv - Cinta Ini Membunuhku",'poprock',130],
+ ['/rif - Radja','hardrock',120],['Superman Is Dead - Kuat Kita Bersinar','punk',180],['Seringai - Mengadili Persepsi','metal',150]
+].map(([t,g,bpm])=>({t,g,bpm}));
+const cariC=v=>Math.max(0,Math.min(100,Math.round(+v||0)));
+function cariProfile(g,part,bpm){
+  const p=CARI_PART[part]||{};
+  const o={gate:0,comp:0,boost:0,boostDrive:30,mod:null,modMix:30,dly:null,dlyMix:15,dlyFb:20,rev:'room',revMix:20,vol:60,...(CARI_GENRE[g]||CARI_GENRE.poprock)};
+  o.drive=cariC(o.drive+(p.drive||0));o.mid=cariC(o.mid+(p.mid||0));o.vol=cariC(o.vol+(p.vol||0));
+  if(p.boost)o.boost=1;
+  if(part==='solo'&&!o.dly){o.dly='digital';o.dlyMix=15;o.dlyFb=25;}
+  if(o.dly)o.dlyMix=cariC(o.dlyMix+(p.dlyMix||0));
+  o.bpm=Math.max(40,Math.min(240,Math.round(+bpm||100)));
+  let ms=60000/o.bpm*(p.dotted?0.75:1);while(ms>1000)ms/=2;o.dlyMs=Math.round(ms);
+  o.dlyKnob=cariC(o.dlyMs/10); // anggap knob 0-100 = 0-1000 ms (perkiraan)
+  o.rate=cariC(o.bpm/2.4);
+  return o;
+}
+function cariFind(q){
+  const n=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  const w=n(q).split(' ').filter(Boolean);if(!w.length)return [];
+  return CARI_SONGS.filter(s=>{const t=n(s.t);return w.every(x=>t.includes(x));}).slice(0,8);
+}
+function cariWire(apply){
+  const g=document.getElementById.bind(document);
+  const escC=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  g('cariGenre').innerHTML=Object.entries(CARI_GENRE).map(([k,v])=>`<option value="${k}">${escC(v.n)}</option>`).join('');
+  g('cariPart').innerHTML=Object.entries(CARI_PART).map(([k,v])=>`<option value="${k}">${escC(v.n)}</option>`).join('');
+  g('cariGenre').value='poprock';g('cariPart').value='bait';
+  let song=null;
+  const msg=(t,k)=>{const e=g('cariMsg');e.textContent=t||'';e.className='msg'+(k?' '+k:'');};
+  const make=()=>{
+    const gk=g('cariGenre').value,pk=g('cariPart').value,o=cariProfile(gk,pk,g('cariBpm').value);g('cariBpm').value=o.bpm;
+    const base=song?song.t:CARI_GENRE[gk].n,partN=CARI_PART[pk].n;
+    const tt=song?song.t.split(' - ').slice(1).join(' - '):gk;
+    const short=(tt.slice(0,10).trim()+' '+({intro:'Intro',bait:'Bait',reff:'Reff',solo:'Solo'}[pk])).slice(0,15);
+    try{apply(o,base+' ('+partN.toLowerCase()+')',short);
+      msg('Sudah dimuat: '+base+', '+partN.toLowerCase()+'.'+(o.dly?' Delay '+o.dlyMs+' ms dari tempo '+o.bpm+' BPM.':'')+' Cek rantai efek di bawah, lalu kirim atau unduh.','ok');}
+    catch(e){msg('Gagal menyusun settingan: '+(e.message||e),'bad');}
+  };
+  const show=()=>{const r=cariFind(g('cariQ').value);
+    g('cariHasil').innerHTML=r.map((s,i)=>`<button type="button" data-i="${CARI_SONGS.indexOf(s)}">${escC(s.t)}<small>${escC(CARI_GENRE[s.g].n)} · ${s.bpm} BPM</small></button>`).join('')
+      ||(g('cariQ').value.trim()?'<p class="small">Lagu belum ada di daftar. Pilih genre dan tempo sendiri di bawah.</p>':'');};
+  g('cariQ').oninput=()=>{song=null;show();};
+  g('cariHasil').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;song=CARI_SONGS[+b.dataset.i];
+    g('cariQ').value=song.t;g('cariGenre').value=song.g;g('cariBpm').value=song.bpm;g('cariHasil').innerHTML='';make();};
+  g('cariGenre').onchange=()=>{song=null;};
+  g('btnCari').onclick=make;
+}
+/*CARI-END*/
+/* Profil cari -> preset Pocket Amp (indeks model dari daftar MODELS) */
+function cariToPocket(o,name){
+  const AMPI={clean:2,warm:1,crunch:3,hi:14,metal:10},CABI={clean:14,warm:10,crunch:6,hi:1,metal:11};
+  const fx=o.boost?[1,4,[o.gate||20,o.boostDrive,55,70]]:o.comp?[1,2,[o.gate||10,45,40,55]]:o.gate?[1,0,[o.gate]]:[0,0,[30]];
+  const mod={chorus:[1,0,[25,40,o.modMix]],phaser:[1,1,[30,50,40,30]],tremolo:[1,2,[o.rate,50,70]],vibe:[1,5,[30,50,o.modMix]]}[o.mod]||[0,0,[30,40,25]];
+  const t=o.dlyKnob;
+  const dly={analog:[1,0,[t,o.dlyFb,o.dlyMix,0,0]],tape:[1,2,[t,o.dlyFb,o.dlyMix,20,15,10]],digital:[1,3,[t,o.dlyFb,o.dlyMix,0,0,0]]}[o.dly]||[0,0,[t,20,15,0,0]];
+  const rev={room:[1,0,[35,o.revMix,20,70,40]],plate:[1,0,[40,o.revMix,20,70,40]],hall:[1,1,[50,o.revMix,20,70,40]],spring:[1,3,[35,o.revMix,20,70,50]]}[o.rev];
+  return P(name,o.vol,[fx,[1,AMPI[o.amp],[o.drive,60,o.bass,o.mid,o.treble]],mod,dly,rev,[1,CABI[o.amp],[80,o.amp==='metal'?20:10,85]]]);
+}
+cariWire((o,name)=>{const p=cariToPocket(o,name);userPresets.push(p);fillLib(LIB.length+userPresets.length-1);cur=structuredClone(p);render();});
 fillLib(0);render();
 if(navigator.bluetooth&&navigator.bluetooth.getAvailability)navigator.bluetooth.getAvailability().then(a=>{if(!a)say('connMsg','Bluetooth di perangkat ini mati atau tidak tersedia.','info');}).catch(()=>{});
 let tries=0;const hook=()=>{
