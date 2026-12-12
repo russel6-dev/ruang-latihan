@@ -55,17 +55,17 @@ ol{padding-left:1.3em}li{margin:4px 0}
 .hide{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="fxgen.css">
 </head>
 <body>
 <main>
-<a href="../" style="display:inline-block;margin:0 0 10px;color:inherit;opacity:.75;text-decoration:none;font-size:14px">&larr; Latihan Band</a>
-<div class="top">
-  <div>
-    <h1>FxGen</h1>
-    <p class="sub">Pilih atau minta settingan untuk sebuah lagu, cek di sini, lalu kirim langsung ke Pocket Amp lewat Bluetooth.</p>
-    <nav aria-label="Pilih alat" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><a aria-current="page" style="padding:8px 14px;border-radius:99px;background:var(--acc);color:#1b0f05;font-weight:700;text-decoration:none;font-size:15px">Pocket Amp</a><a href="mg300.html" style="padding:8px 14px;border-radius:99px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px;background:#0006">NUX MG-300</a></nav>
-  </div>
-  <div class="row" style="justify-content:flex-end">
+<header class="fx-head">
+  <div class="fx-bar"><a class="fx-back" href="../">&larr; Latihan Band</a><div class="fx-brand">Fx<span>Gen</span></div></div>
+  <nav class="fx-tabs" aria-label="Pilih alat"><a aria-current="page">Pocket Amp</a><a href="mg300.html">NUX MG-300</a></nav>
+</header>
+<div class="card fx-conn">
+  <div class="who"><b>M-VAVE Pocket Amp</b><span>Lewat Bluetooth, di Chrome Android</span></div>
+  <div class="act">
     <span class="pill" id="pill"><span class="dot"></span><span id="pillTxt">Belum tersambung</span></span>
     <button class="main" id="btnConnect">Sambungkan</button>
   </div>
@@ -96,12 +96,12 @@ ol{padding-left:1.3em}li{margin:4px 0}
 
 <h2>Kirim</h2>
 <div class="card">
-  <div class="row">
-    <button class="main" id="btnSend" disabled>Kirim ke Pocket Amp</button>
+  <div class="fx-actions">
+    <button class="main wide" id="btnSend" disabled>Kirim ke Pocket Amp</button>
     <button id="btnRead" disabled>Ambil dari pedal</button>
     <button id="btnZip">Unduh .bkx</button>
     <button id="btnJson">Salin JSON</button>
-    <label class="row small"><input type="file" id="file" accept=".bkx,application/octet-stream" class="hide"><button type="button" id="btnOpen">Buka .bkx</button></label>
+    <label><input type="file" id="file" accept=".bkx,application/octet-stream" class="hide"><button type="button" id="btnOpen">Buka .bkx</button></label>
   </div>
   <div class="msg" id="sendMsg"></div>
   <p class="small" style="margin-top:10px">Kiriman Bluetooth masuk ke preset yang sedang aktif di pedal dan langsung terdengar. Pindah preset atau mematikan pedal mengembalikan isi yang tersimpan. Untuk menyimpan permanen, impor file .bkx lewat aplikasi Pocket AMP.</p>

@@ -7,62 +7,68 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#141210;--panel:#1f1c19;--line:#34302b;--ink:#f3eee8;--dim:#a79f95;--acc:#e8873a;
+:root{color-scheme:dark;--bg:#141210;--panel:#1f1c19;--line:#34302b;--ink:#f3eee8;--dim:#a79f95;--acc:#e8873a;--ok:#5cc28a;
 --NR:#9aa3ad;--CMP:#e07a5f;--EFX:#c45be0;--AMP:#2fbf86;--CAB:#c9c2b8;--MOD:#8fa2ff;--DLY:#e0b84a;--RVB:#3fb6e8}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 main{max-width:980px;margin:0 auto;padding:16px 16px 60px}
-h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:8px 0 4px;font-weight:800}
 h2{font-size:19px;margin:28px 0 10px}
 p{margin:6px 0}
-.sub{color:var(--dim);max-width:62ch}
-.top{padding:18px;border-radius:18px;background:linear-gradient(135deg,#2a1d12,#1a1612 60%);border:1px solid var(--line)}
-.nav{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 10px;font-size:14px}
-.nav a{color:inherit;opacity:.75;text-decoration:none}
-.tabs{display:flex;gap:8px;margin:12px 0 0;flex-wrap:wrap}
-.tabs a{padding:8px 14px;border-radius:99px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px;background:#0006}
-.tabs a[aria-current]{background:var(--acc);border-color:var(--acc);color:#1b0f05;font-weight:700}
-select{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#100e0c;padding:8px 10px;font-size:16px;width:100%}
-select:focus-visible{outline:3px solid #fff8;outline-offset:2px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
-.chain{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.blk{border-top:4px solid var(--c)}
-.blk.off{opacity:.45}
-.hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.hd b{color:var(--c);font-size:17px;width:3em;flex:none}
-.hd .model{font-weight:800;font-size:18px;letter-spacing:.02em}
-.hd .st{margin-left:auto;font-size:13px;color:var(--dim)}
-.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin-top:8px;font-size:15px}
-.kv span:nth-child(odd){color:var(--dim)}
-.kv span:nth-child(even){font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
-.note{margin-top:12px;color:var(--dim);font-size:15px}
-.msg{padding:10px 12px;border-radius:10px;background:#2b2620;font-size:15px;margin-top:12px}
-ol{padding-left:1.3em}li{margin:4px 0}
-.small{font-size:14px;color:var(--dim)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-button{font:inherit;color:inherit;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#2a2622;cursor:pointer}
+button,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#2a2622;cursor:pointer}
 button.main{background:var(--acc);border-color:var(--acc);color:#1b0f05;font-weight:700}
 button:disabled{opacity:.45;cursor:default}
-button:focus-visible{outline:3px solid #fff8;outline-offset:2px}
+button:focus-visible,select:focus-visible{outline:3px solid #fff8;outline-offset:2px}
+select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#100e0c;padding:8px 10px;font-size:16px;width:100%}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:#0006;border:1px solid var(--line);font-size:14px;color:var(--dim)}
-.dot{width:10px;height:10px;border-radius:50%;background:#665e55}
-.pill.on .dot{background:#5cc28a}.pill.on{color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;background:#665e55;flex:none}
+.pill.on .dot{background:var(--ok)}.pill.on{color:var(--ink)}
+.chain{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.blk{border-top:4px solid var(--c);padding:12px 14px}
+.blk.off{opacity:.45}
+.hd{display:flex;align-items:baseline;gap:10px}
+.hd b{color:var(--c);font-size:15px;width:2.8em;flex:none}
+.hd .model{font-weight:800;font-size:18px;letter-spacing:.02em;flex:1}
+.hd .st{font-size:12px;color:var(--dim);white-space:nowrap}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:10px}
+.kv div{background:#0d0b0a;border-radius:8px;padding:6px 8px}
+.kv span{display:block;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+.kv strong{font-size:18px;font-variant-numeric:tabular-nums}
+.note{margin-top:10px;color:var(--dim);font-size:15px}
+.msg{padding:10px 12px;border-radius:10px;background:#2b2620;font-size:15px;margin-top:12px}
 .msg.ok{background:#173a28;color:#c9f2da}.msg.bad{background:#3d1a16;color:#ffd6d0}
 .msg:empty{display:none}
-.log{font:13px/1.45 ui-monospace,monospace;white-space:pre-wrap;color:var(--dim);max-height:200px;overflow:auto;background:#0d0b0a;border-radius:10px;padding:10px;margin-top:10px}
+.small{font-size:14px;color:var(--dim)}
+.log{font:13px/1.45 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;color:var(--dim);max-height:200px;overflow:auto;background:#0d0b0a;border-radius:10px;padding:10px;margin-top:10px}
 .log:empty{display:none}
-.tag{font-size:12px;color:var(--dim);margin-left:6px}
-details{margin-top:10px}summary{cursor:pointer;color:var(--acc);min-height:32px}
+details{margin-top:14px}summary{cursor:pointer;color:var(--acc);min-height:36px}
+ol{padding-left:1.3em}li{margin:4px 0}
+.hide{display:none!important}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--dim);margin-top:10px}
+.legend i{font-style:normal;color:var(--ink)}
 </style>
+<link rel="stylesheet" href="fxgen.css">
 </head>
 <body>
 <main>
-<div class="top">
-  <nav class="nav"><a href="../">&larr; Latihan Band</a></nav>
-  <h1>FxGen</h1>
-  <p class="sub">Settingan efek per lagu untuk NUX MG-300. Pedal ini tidak punya Bluetooth, jadi nilainya dimasukkan sendiri di pedal (atau di QuickTone di komputer). Lewat kabel USB ke HP, pilihan model dan efek nyala/mati bisa dikirim langsung.</p>
-  <nav class="tabs" aria-label="Pilih alat"><a href="./">Pocket Amp</a><a aria-current="page">NUX MG-300</a></nav>
+<header class="fx-head">
+  <div class="fx-bar"><a class="fx-back" href="../">&larr; Latihan Band</a><div class="fx-brand">Fx<span>Gen</span></div></div>
+  <nav class="fx-tabs" aria-label="Pilih alat"><a href="./">Pocket Amp</a><a aria-current="page">NUX MG-300</a></nav>
+</header>
+
+<div class="card fx-conn">
+  <div class="who"><b>NUX MG-300</b><span>Lewat kabel USB (OTG), di Chrome Android</span></div>
+  <div class="act">
+    <span class="pill" id="pill"><span class="dot"></span><span id="pillTxt">Belum tersambung</span></span>
+    <button class="main" id="btnConnect">Sambungkan</button>
+  </div>
 </div>
+<div id="pickBox" class="card hide" style="margin-top:10px">
+  <label class="small" for="pick">Ada beberapa perangkat MIDI. Pilih pedalnya:</label>
+  <select id="pick" style="margin-top:6px"></select>
+</div>
+<div class="msg" id="usbMsg"></div>
 
 <h2>Lagu</h2>
 <div class="card">
@@ -72,45 +78,44 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--acc);min-height:32px}
 
 <h2>Urutan efek</h2>
 <div class="chain" id="chain"></div>
-<div class="msg">Semua nilai skala 0 sampai 100 dan masih perkiraan, jadi setel lagi dengan telinga. Nama parameter di layar bisa sedikit berbeda tergantung versi firmware pedal.</div>
+<div class="legend"><span><i>Lewat USB</i>: model dan nyala/mati tiap modul</span><span><i>Atur di pedal</i>: kabinet dan semua nilai knob</span></div>
 
-<h2>Kirim lewat USB</h2>
+<h2>Kirim</h2>
 <div class="card">
-  <div class="row">
-    <span class="pill" id="pill"><span class="dot"></span><span id="pillTxt">Belum tersambung</span></span>
-    <button id="btnConnect">Sambungkan</button>
-    <button class="main" id="btnSend" disabled>Kirim ke MG-300</button>
+  <div class="fx-actions">
+    <button class="main wide" id="btnSend" disabled>Kirim ke MG-300</button>
     <button id="btnRead" disabled>Baca dari pedal</button>
   </div>
-  <div class="msg" id="usbMsg"></div>
-  <p class="small" style="margin-top:10px">Yang terkirim: model tiap modul dan nyala/matinya (kompresor, drive, ampli, EQ, noise gate, modulasi, delay, reverb). Kabinet dan nilai knob belum bisa lewat USB, jadi masih diatur di pedal. Kiriman masuk ke preset yang sedang aktif. Tekan SAVE di pedal kalau mau disimpan.</p>
-  <details><summary>Cara sambung</summary>
-  <ol>
-    <li>Pakai Chrome di HP Android dan kabel OTG dari HP ke port USB pedal. Pedal tetap dicolok adaptor 9V.</li>
-    <li>Nyalakan pedal, lalu tekan <b>Sambungkan</b> dan izinkan akses perangkat MIDI.</li>
-    <li>Pilih lagu, tekan <b>Kirim ke MG-300</b>, lalu lengkapi knob sesuai tabel di atas.</li>
-  </ol>
-  <p class="small">Perintah USB-nya diambil dari proyek sumber terbuka VController (sixeight7), yang mengendalikan MG-300 generasi pertama lewat USB MIDI.</p>
-  </details>
+  <p class="small" style="margin-top:10px">Kiriman masuk ke preset yang sedang aktif dan langsung terdengar. Setelah itu atur kabinet dan knob sesuai kartu di atas, lalu tekan SAVE di pedal kalau mau disimpan. Nilai knob 0 sampai 100 masih perkiraan, setel lagi dengan telinga.</p>
   <div class="log" id="log" aria-live="polite"></div>
 </div>
 
-<h2>Cara memasukkan ke pedal</h2>
-<div class="card">
+<details>
+  <summary>Cara sambung lewat USB</summary>
   <ol>
-    <li>Pilih preset kosong yang mau diisi, lalu tekan <b>EDIT</b>.</li>
+    <li>Siapkan kabel OTG yang cocok dengan port HP dan port USB pedal. HP juga harus mendukung OTG.</li>
+    <li>Colok adaptor 9V ke pedal dan nyalakan. Kabel USB dari HP tidak cukup untuk menyalakan pedal.</li>
+    <li>Buka halaman ini di Chrome, tekan <b>Sambungkan</b>, lalu izinkan akses perangkat MIDI.</li>
+    <li>Kalau kabel baru dicolok setelah tombol ditekan, halaman ini menyambung sendiri.</li>
+  </ol>
+  <p class="small">iPhone belum bisa, karena Safari tidak mendukung MIDI di halaman web. Perintah USB-nya diambil dari proyek sumber terbuka VController (sixeight7), yang mengendalikan MG-300 generasi pertama lewat USB MIDI.</p>
+</details>
+<details>
+  <summary>Cara mengisi manual di pedal</summary>
+  <ol>
+    <li>Pilih preset yang mau diisi, lalu tekan <b>EDIT</b>.</li>
     <li>Pindah modul dengan tombol <b>GROUP/MODULE</b> kiri dan kanan.</li>
     <li>Putar <b>SELECT</b> untuk menyalakan atau mematikan modul dan memilih model.</li>
-    <li>Atur parameternya dengan knob <b>GAIN</b>, <b>LEVEL</b> dan <b>MASTER</b>. Kalau modul punya lebih dari tiga parameter, layar menampilkan halaman berikutnya.</li>
+    <li>Atur parameternya dengan knob <b>GAIN</b>, <b>LEVEL</b> dan <b>MASTER</b>. Modul dengan lebih dari tiga parameter punya halaman berikutnya di layar.</li>
     <li>Tekan <b>SAVE</b>, beri nama lagu, lalu SAVE lagi.</li>
   </ol>
-  <p class="small">Lebih cepat lewat komputer: sambungkan kabel USB ke aplikasi NUX QuickTone, lalu ketik nilainya di layar editor.</p>
-</div>
+  <p class="small">Lebih cepat lewat komputer: sambungkan USB ke aplikasi NUX QuickTone lalu ketik nilainya di editor. Nama parameter di layar bisa sedikit berbeda tergantung firmware.</p>
+</details>
 </main>
 <script>
 {
 const ORDER=['NR','CMP','EFX','AMP','CAB','MOD','DLY','RVB'];
-const NAMA={NR:'Noise gate',CMP:'Kompresor',EFX:'Drive',AMP:'Ampli',CAB:'Kabinet (IR)',MOD:'Modulasi',DLY:'Delay',RVB:'Reverb'};
+const NAMA={NR:'Noise gate',CMP:'Kompresor',EFX:'Drive',AMP:'Ampli',CAB:'Kabinet',MOD:'Modulasi',DLY:'Delay',RVB:'Reverb'};
 const S=(name,note,b)=>({name,note,b});
 const LIB=[
 S('Sheila on 7 - Seberapa Pantas (bait, crunch)','Crunch tipis dari ampli, chorus halus. Petik dengan tenaga sedang.',{
@@ -151,20 +156,7 @@ S('Lead melodi (sustain + delay)','Mid lebih maju supaya melodi terdengar di ata
  CAB:['GREEN 412',{LEVEL:60,'LOW CUT':15,'HIGH CUT':85}],
  DLY:['DIGITAL',{'E.LEVEL':30,'F.BACK':30,'D.TIME':45}],
  RVB:['HALL',{DECAY:50,LEVEL:30}]})];
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-$('lib').innerHTML=LIB.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');
-function render(){
-  const s=LIB[+$('lib').value];
-  $('songNote').textContent=s.note;
-  $('chain').innerHTML=ORDER.map(k=>{
-    const v=s.b[k];
-    if(!v)return `<div class="card blk off" style="--c:var(--${k})"><div class="hd"><b>${k}</b><span class="model">${NAMA[k]}</span><span class="st">Mati</span></div></div>`;
-    const kv=Object.entries(v[1]).map(([p,n])=>`<span>${esc(p)}</span><span>${n}</span>`).join('');
-    return `<div class="card blk" style="--c:var(--${k})"><div class="hd"><b>${k}</b><span class="model">${esc(v[0])}</span><span class="st">Nyala</span></div><div class="kv">${kv}</div></div>`;
-  }).join('');
-}
-$('lib').onchange=render;render();
+
 // Urutan model MG-300 generasi pertama (nilai CC = nomor urut, 0 = mati), dari VController MD_MG300.ino
 const CCN={CMP:1,EFX:2,AMP:3,EQ:4,NR:5,MOD:6,DLY:7,RVB:8};
 const MLIST={
@@ -176,61 +168,115 @@ const MLIST={
  DLY:['ANALOG','DIGITAL','MODULATE','TAPE ECHO','REVERSE','PAN'],
  RVB:['ROOM','HALL','PLATE','SPRING']};
 function wanted(s){const o={};for(const k in CCN){const v=s.b[k];if(!v){o[k]=0;continue;}const i=MLIST[k].indexOf(v[0]);if(i<0)throw new Error('Model '+v[0]+' tidak ada di daftar '+k);o[k]=i+1;}return o;}
-for(const s of LIB)wanted(s); // cek semua lagu memakai nama model yang dikenal
+for(const s of LIB)wanted(s); // semua lagu harus memakai nama model yang dikenal
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('lib').innerHTML=LIB.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');
+function render(){
+  const s=LIB[+$('lib').value];
+  $('songNote').textContent=s.note;
+  $('chain').innerHTML=ORDER.map(k=>{
+    const v=s.b[k],usb=k in CCN;
+    if(!v)return `<div class="card blk off" style="--c:var(--${k})"><div class="hd"><b>${k}</b><span class="model">${NAMA[k]}</span><span class="st">Mati</span></div></div>`;
+    const kv=Object.entries(v[1]).map(([p,n])=>`<div><span>${esc(p)}</span><strong>${n}</strong></div>`).join('');
+    return `<div class="card blk" style="--c:var(--${k})"><div class="hd"><b>${k}</b><span class="model">${esc(v[0])}</span><span class="st">${usb?'Lewat USB':'Atur di pedal'}</span></div><div class="kv">${kv}</div></div>`;
+  }).join('');
+}
+$('lib').onchange=render;render();
+
+/* ---------- USB MIDI ---------- */
 const say=(t,k)=>{const e=$('usbMsg');e.textContent=t||'';e.className='msg'+(k?' '+k:'');};
 const log=t=>{const e=$('log');e.textContent+=t+'\n';e.scrollTop=e.scrollHeight;};
 const hex=a=>Array.from(a,b=>b.toString(16).padStart(2,'0')).join(' ');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let midi=null,out=null,inp=null,waiters=[],lastPatch=null;
-const isNux=d=>/nux|mg.?300/i.test(d.name||'')||/nux/i.test(d.manufacturer||'');
-function onMsg(e){const d=e.data;if(d[0]!==0xF0)return;
-  if(d[2]===0x11&&d[3]===0x22&&d[4]===0x66){
-    if(d[6]===0x10){$('pill').classList.add('on');$('pillTxt').textContent='Tersambung: '+(out&&out.name||'MG-300');}
-    if(d[6]===0x70&&d[7]===0x12){lastPatch=d;}
-    waiters.splice(0).forEach(f=>f(d));}}
-function waitSysex(test,ms){return new Promise(res=>{const t=setTimeout(()=>res(null),ms);const f=d=>{if(test(d)){clearTimeout(t);res(d);}else waiters.push(f);};waiters.push(f);});}
-function pickPorts(){
-  const outs=[...midi.outputs.values()],ins=[...midi.inputs.values()];
-  out=outs.find(isNux)||outs[0]||null;inp=ins.find(isNux)||ins[0]||null;
-  if(inp)inp.onmidimessage=onMsg;
-  return {outs,ins};}
-async function connect(){
-  if(!navigator.requestMIDIAccess){say('Browser ini tidak bisa memakai MIDI. Buka halaman ini di Chrome di HP Android.','bad');return;}
-  try{midi=await navigator.requestMIDIAccess({sysex:true});}catch(e){say('Akses MIDI ditolak atau gagal: '+e.message,'bad');return;}
-  midi.onstatechange=()=>{if(!out||out.state==='disconnected'){pickPorts();refresh();}};
-  const {outs}=pickPorts();
-  log('Perangkat MIDI: '+(outs.map(o=>o.name).join(', ')||'tidak ada'));
-  refresh();
-  if(!out){say('Pedal belum terlihat. Cek kabel OTG dan pastikan pedal menyala, lalu tekan Sambungkan lagi.','bad');return;}
-  out.send([0xF0,0x00,0x11,0x22,0x66,0x00,0x00,0x00,0x00,0xF7]);
-  const r=await waitSysex(d=>d[6]===0x10,1500);
-  if(r){say('Pedal menjawab. Pilih lagu lalu tekan Kirim ke MG-300.','ok');}
-  else say('Tersambung ke '+out.name+', tapi pedal belum menjawab sapaan. Coba kirim saja dan dengarkan apakah modelnya berubah.','');
+const isNux=d=>/nux|mg.?300/i.test((d.name||'')+' '+(d.manufacturer||''));
+let midi=null,out=null,inp=null,sysex=true,greeted=false,busy=false;
+const waiters=new Set();
+const isNuxSysex=d=>d[0]===0xF0&&d[2]===0x11&&d[3]===0x22&&d[4]===0x66;
+function onMsg(e){const d=e.data;if(!isNuxSysex(d))return;
+  if(d[6]===0x10)setConn('on');
+  for(const w of [...waiters])if(w.test(d)){waiters.delete(w);clearTimeout(w.t);w.res(d);}}
+function waitSysex(test,ms){return new Promise(res=>{const w={test,res,t:setTimeout(()=>{waiters.delete(w);res(null);},ms)};waiters.add(w);});}
+function setConn(state){
+  const p=$('pill'),t=$('pillTxt');
+  p.classList.toggle('on',state==='on');
+  t.textContent=state==='on'?'Tersambung':state==='port'?('Terlihat: '+out.name):'Belum tersambung';
+  $('btnSend').disabled=$('btnRead').disabled=!out||busy;
+  $('btnRead').disabled=$('btnRead').disabled||!sysex;
 }
-function refresh(){const ok=!!out;$('btnSend').disabled=!ok;$('btnRead').disabled=!ok;
-  if(!ok){$('pill').classList.remove('on');$('pillTxt').textContent='Belum tersambung';}
-  else if(!$('pill').classList.contains('on'))$('pillTxt').textContent=out.name;}
+function choose(outs){
+  const nux=outs.filter(isNux);
+  if(nux.length===1)return nux[0];
+  if(!nux.length&&outs.length===1)return outs[0];
+  const keep=out&&outs.find(o=>o.id===out.id);if(keep)return keep;
+  const pref=outs.find(o=>o.id===$('pick').value);return pref||null;
+}
+function scan(){
+  const outs=[...midi.outputs.values()].filter(o=>o.state!=='disconnected'),ins=[...midi.inputs.values()].filter(i=>i.state!=='disconnected');
+  const many=outs.length>1&&outs.filter(isNux).length!==1;
+  $('pickBox').classList.toggle('hide',!many);
+  if(many){const v=$('pick').value;$('pick').innerHTML='<option value="">Pilih perangkat</option>'+outs.map(o=>`<option value="${esc(o.id)}">${esc(o.name||o.id)}</option>`).join('');$('pick').value=outs.some(o=>o.id===v)?v:'';}
+  const prev=out;out=choose(outs);
+  if(inp&&(!out||inp.name!==out.name)){inp.onmidimessage=null;inp=null;}
+  if(out&&!inp){inp=ins.find(i=>i.name===out.name)||ins.find(isNux)||(ins.length===1?ins[0]:null);if(inp)inp.onmidimessage=onMsg;}
+  if(out!==prev)greeted=false;
+  setConn(out?($('pill').classList.contains('on')&&out===prev?'on':'port'):'off');
+  return outs;
+}
+async function greet(){
+  if(!out||greeted)return;greeted=true;
+  log('Perangkat: '+out.name+(inp?'':' (tanpa jalur balik)'));
+  if(!sysex||!inp){say('Pedal terlihat sebagai '+out.name+'. Kirim bisa dipakai, tapi hasilnya tidak bisa dicek balik, jadi lihat layar pedal.','');return;}
+  try{out.send([0xF0,0x00,0x11,0x22,0x66,0x00,0x00,0x00,0x00,0xF7]);}catch(e){say('Gagal menyapa pedal: '+e.message,'bad');return;}
+  const r=await waitSysex(d=>d[6]===0x10,2000);
+  if(r)say('MG-300 menjawab. Pilih lagu lalu tekan Kirim ke MG-300.','ok');
+  else say('Perangkat '+out.name+' terlihat, tapi belum menjawab sapaan MG-300. Coba Kirim dan lihat apakah model di layar pedal berubah.','');
+}
+async function connect(){
+  if(!navigator.requestMIDIAccess){say('Browser ini tidak mendukung MIDI. Buka halaman ini di Chrome di HP Android. iPhone belum bisa.','bad');return;}
+  if(!window.isSecureContext){say('Halaman harus dibuka lewat alamat https.','bad');return;}
+  if(!midi){
+    say('Meminta izin akses MIDI...','');
+    try{midi=await navigator.requestMIDIAccess({sysex:true});sysex=true;}
+    catch(e){
+      try{midi=await navigator.requestMIDIAccess();sysex=false;log('Izin penuh ditolak, pakai mode terbatas (tanpa cek balik).');}
+      catch(e2){say('Izin MIDI ditolak. Buka pengaturan situs di Chrome (ikon di kiri alamat), izinkan perangkat MIDI, lalu tekan Sambungkan lagi.','bad');return;}
+    }
+    midi.onstatechange=e=>{const had=!!out;scan();
+      if(out&&!greeted)greet();
+      else if(had&&!out){say('Pedal terlepas. Colok lagi kabelnya, halaman ini akan menyambung sendiri.','bad');}};
+  }
+  const outs=scan();
+  if(!outs.length){say('Belum ada perangkat MIDI. Colok kabel OTG ke pedal yang menyala; begitu terdeteksi, halaman ini menyambung sendiri.','');return;}
+  if(!out){say('Pilih pedalnya di daftar perangkat di atas.','');return;}
+  greet();
+}
+$('pick').onchange=()=>{greeted=false;scan();greet();};
 async function readPatch(){
-  if(!out)return null;
+  if(!out||!sysex||!inp)return null;
   out.send([0xF0,0x00,0x11,0x22,0x66,0x00,0x70,0x13,0x00,0xF7]);
   return waitSysex(d=>d[6]===0x70&&d[7]===0x12,1500);}
-function typesFrom(d){const o={};const idx={CMP:1,EFX:2,AMP:3,EQ:4,NR:5,MOD:6,DLY:7,RVB:8};for(const k in idx){let t=d[9+idx[k]];if(k==='AMP'&&t>26)t=26;o[k]=t;}return o;}
+function typesFrom(d){const o={};for(const k in CCN){let t=d[9+CCN[k]];if(k==='AMP'&&t>26)t=26;o[k]=t;}return o;}
 const nameOf=(k,t)=>t?(MLIST[k][t-1]||('#'+t)):'mati';
 async function send(){
-  if(!out)return;const s=LIB[+$('lib').value];const w=wanted(s);
-  $('btnSend').disabled=true;say('Mengirim...','');
+  if(!out||busy)return;
+  if(out.state==='disconnected'){scan();say('Pedal terlepas. Colok lagi kabelnya.','bad');return;}
+  const s=LIB[+$('lib').value];const w=wanted(s);
+  busy=true;setConn($('pill').classList.contains('on')?'on':'port');say('Mengirim...','');
   try{
     for(const k in CCN){out.send([0xB0,CCN[k],w[k]]);log('CC'+CCN[k]+' '+k+' = '+w[k]+' ('+nameOf(k,w[k])+')');await sleep(30);}
-    await sleep(150);
+    await sleep(200);
     const d=await readPatch();
-    if(!d){say('Terkirim. Pedal tidak mengirim balik isi preset, jadi cek layar pedal untuk memastikan modelnya berubah.','');return;}
+    if(!d){say('Terkirim. Isi preset tidak bisa dicek balik, jadi lihat layar pedal untuk memastikan modelnya berubah.','');return;}
     const got=typesFrom(d);const bad=Object.keys(CCN).filter(k=>got[k]!==w[k]);
-    if(!bad.length)say('Terkirim dan cocok: semua model di pedal sama dengan lagu ini. Sekarang atur kabinet dan knob, lalu SAVE.','ok');
+    if(!bad.length)say('Terkirim dan cocok. Sekarang atur kabinet dan knob sesuai kartu, lalu SAVE di pedal.','ok');
     else say('Terkirim, tapi beberapa modul di pedal berbeda: '+bad.map(k=>k+' '+nameOf(k,got[k])).join(', ')+'.','bad');
   }catch(e){say('Gagal mengirim: '+e.message,'bad');}
-  finally{$('btnSend').disabled=!out;}
+  finally{busy=false;setConn($('pill').classList.contains('on')?'on':out?'port':'off');}
 }
 async function read(){
+  if(busy)return;
   const d=await readPatch();
   if(!d){say('Pedal tidak menjawab permintaan isi preset.','bad');return;}
   const got=typesFrom(d);
