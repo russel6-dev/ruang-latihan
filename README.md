@@ -17,7 +17,7 @@ Aplikasi latihan band buat HP (PWA):
 - **Video**: rekam kamera depan/belakang sekaligus; cover video split screen 1–4 kotak; ekspor **Cover** (rekaman + backing tanpa gitar asli) sebagai WAV/MP3
   atau video vertikal 1080×1920 (MP4 kalau HP mendukung), dengan auto-seimbang volume, kompresor, reverb, fade, potong
 - Hasil disimpan di HP, jadi latihan bisa **offline**
-- **FxGen** (`web/pocket-amp/`): settingan efek gitar per lagu. Tab Pocket Amp: pilih atau minta settingan, kirim langsung ke M-VAVE Pocket Amp lewat Bluetooth (Chrome Android), atau unduh file `.bkx` buat diimpor di M-EFCS. Tab NUX MG-300 (`mg300.html`): tabel settingan per lagu untuk dimasukkan manual di pedal. Dibuka dari ikon ampli di bar atas daftar lagu
+- **FxGen** (`web/pocket-amp/`): settingan efek gitar per lagu. Tab Pocket Amp: pilih atau minta settingan, kirim langsung ke M-VAVE Pocket Amp lewat Bluetooth (Chrome Android), atau unduh file `.bkx` buat diimpor di M-EFCS. Tab NUX MG-300 (`mg300.html`): tabel settingan per lagu, plus kirim model dan nyala/mati efek ke MG-300 generasi pertama lewat USB MIDI (Chrome Android + kabel OTG); kabinet dan knob tetap manual. Dibuka dari ikon ampli di bar atas daftar lagu
 
 ## Cara kerja (gratis, pakai GitHub)
 
