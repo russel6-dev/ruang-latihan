@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pocket Amp per lagu</title>
+<meta name="claude:search" content="Alat untuk menyusun settingan efek M-VAVE Pocket Amp per lagu dan mengirimnya langsung ke pedal lewat Bluetooth dari Chrome. Pilih lagu, atur blok FX, AMP, MOD, DLY, REV dan CAB dengan slider, lalu kirim, atau unduh sebagai file preset .bkx di dalam zip. Tampilan gelap seperti panel amp dengan aksen oranye, mirip editor preset multi-efek gitar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141210;--panel:#1f1c19;--line:#34302b;--ink:#f3eee8;--dim:#a79f95;--acc:#e8873a;--ok:#5cc28a;--bad:#ff7a6b;
+--FX:#c45be0;--AMP:#2fbf86;--MOD:#8fa2ff;--DLY:#e0b84a;--REV:#3fb6e8;--CAB:#c9c2b8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+main{max-width:980px;margin:0 auto;padding:16px 16px 60px}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:8px 0 4px;font-weight:800}
+h2{font-size:19px;margin:28px 0 10px}
+p{margin:6px 0}
+.sub{color:var(--dim);max-width:62ch}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;padding:18px;border-radius:18px;
+background:linear-gradient(135deg,#2a1d12,#1a1612 60%);border:1px solid var(--line)}
+@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:#0006;border:1px solid var(--line);font-size:14px;color:var(--dim)}
+.dot{width:10px;height:10px;border-radius:50%;background:#665e55}
+.pill.on .dot{background:var(--ok)}.pill.on{color:var(--ink)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#2a2622;cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#1b0f05;font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff8;outline-offset:2px}
+select,input[type=text],input[type=number],textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#100e0c;padding:8px 10px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.chain{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.blk{border-top:4px solid var(--c)}
+.blk h3{margin:0;font-size:17px;color:var(--c);flex:none;width:44px}
+.blk.off{opacity:.55}
+.blk select{flex:1}
+.sw{position:relative;width:52px;height:30px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sw span{position:absolute;inset:0;border-radius:99px;background:#3a352f;pointer-events:none;transition:.15s}
+.sw span::after{content:"";position:absolute;width:22px;height:22px;left:4px;top:4px;border-radius:50%;background:#ddd;transition:.15s}
+.sw input:checked+span{background:var(--c,var(--acc))}.sw input:checked+span::after{left:26px;background:#fff}
+.sw input:focus-visible+span{outline:3px solid #fff8}
+.knob{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.6em;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+.knob output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--c,var(--acc));height:30px}
+.log{font:13px/1.45 ui-monospace,monospace;white-space:pre-wrap;color:var(--dim);max-height:220px;overflow:auto;background:#0d0b0a;border-radius:10px;padding:10px;margin-top:10px}
+.msg{padding:10px 12px;border-radius:10px;margin-top:10px;font-size:15px}
+.msg.ok{background:#173a28;color:#c9f2da}.msg.bad{background:#3d1a16;color:#ffd6d0}.msg.info{background:#2b2620;color:var(--ink)}
+.msg:empty{display:none}
+details{margin-top:14px}summary{cursor:pointer;color:var(--acc);min-height:32px}
+.small{font-size:14px;color:var(--dim)}
+ol{padding-left:1.3em}li{margin:4px 0}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<a href="../" style="display:inline-block;margin:0 0 10px;color:inherit;opacity:.75;text-decoration:none;font-size:14px">&larr; Latihan Band</a>
+<div class="top">
+  <div>
+    <h1>Pocket Amp per lagu</h1>
+    <p class="sub">Pilih atau minta settingan untuk sebuah lagu, cek di sini, lalu kirim langsung ke Pocket Amp lewat Bluetooth.</p>
+  </div>
+  <div class="row" style="justify-content:flex-end">
+    <span class="pill" id="pill"><span class="dot"></span><span id="pillTxt">Belum tersambung</span></span>
+    <button class="main" id="btnConnect">Sambungkan</button>
+  </div>
+</div>
+<div class="msg" id="connMsg"></div>
+
+<h2>Lagu</h2>
+<div class="card">
+  <div class="row">
+    <select id="lib" aria-label="Pilih preset lagu" style="flex:1 1 260px"></select>
+    <label class="row small">Volume preset <input type="number" id="vol" min="0" max="100" style="width:5.5em"></label>
+  </div>
+  <div id="askBox" class="hide" style="margin-top:12px">
+    <div class="row">
+      <input type="text" id="song" placeholder="Judul lagu dan penyanyi, misal: Sheila on 7 - Dan" style="flex:2 1 240px" aria-label="Judul lagu">
+      <select id="part" aria-label="Bagian lagu" style="flex:1 1 140px">
+        <option>seluruh lagu</option><option>intro</option><option>bait</option><option>reff</option><option>melodi / solo</option>
+      </select>
+      <button id="btnAsk">Minta settingan</button>
+    </div>
+    <p class="small">Claude memilih model dan nilai knob dari ciri suara lagunya. Nilainya perkiraan, setel lagi dengan telinga.</p>
+  </div>
+  <div class="msg" id="askMsg"></div>
+</div>
+
+<h2>Rantai efek</h2>
+<div class="chain" id="chain"></div>
+
+<h2>Kirim</h2>
+<div class="card">
+  <div class="row">
+    <button class="main" id="btnSend" disabled>Kirim ke Pocket Amp</button>
+    <button id="btnRead" disabled>Ambil dari pedal</button>
+    <button id="btnZip">Unduh .bkx</button>
+    <button id="btnJson">Salin JSON</button>
+    <label class="row small"><input type="file" id="file" accept=".bkx,application/octet-stream" class="hide"><button type="button" id="btnOpen">Buka .bkx</button></label>
+  </div>
+  <div class="msg" id="sendMsg"></div>
+  <p class="small" style="margin-top:10px">Kiriman Bluetooth masuk ke preset yang sedang aktif di pedal dan langsung terdengar. Pindah preset atau mematikan pedal mengembalikan isi yang tersimpan. Untuk menyimpan permanen, impor file .bkx lewat aplikasi Pocket AMP.</p>
+  <div class="log" id="log" aria-live="polite"></div>
+</div>
+
+<details>
+  <summary>Cara pakai</summary>
+  <ol>
+    <li>Tutup aplikasi Pocket AMP dulu (atau putuskan di sana), karena pedal hanya mau satu sambungan data.</li>
+    <li>Nyalakan Bluetooth dan lokasi di HP, buka halaman ini di Chrome.</li>
+    <li>Tekan <b>Sambungkan</b>, pilih <b>Pocket AMP_BLE</b>. Kalau Android minta pairing, setujui.</li>
+    <li>Pilih lagu, cek slider, tekan <b>Kirim ke Pocket Amp</b>.</li>
+    <li>Kalau Bluetooth tidak bisa dipakai di halaman ini, tekan <b>Unduh .bkx (zip)</b>, ekstrak zip-nya, lalu impor file .bkx di aplikasi Pocket AMP (layar Param, menu More).</li>
+  </ol>
+  <p class="small">Protokol Bluetooth diambil dari proyek sumber terbuka Pocket AMP Tools (GPL-3.0), yang mengukurnya langsung di pedal firmware V1.05. Halaman ini hanya mengirim perintah edit langsung (live) dan baca, tidak pernah menulis ke flash pedal.</p>
+</details>
+</main>
+
+<script>
+{
+const NAMES=['FX','AMP','MOD','DLY','REV','CAB'];
+const K5=['Gain','Level','Bass','Mid','Treble'],KC=['Level','Low Cut','High Cut'],KR=['Decay','Mix','HPass','LPass'];
+const MODELS={
+FX:[['Noise Gate',['Gate']],['Boost',['Gate','Gain']],['Compress',['Gate','Sustain','Attack','Level']],['AI Ms Gate',['Gate','Bias']],['MW-808',['Gate','Gain','Tone','Level']],['MW-GOLD',['Gate','Gain','Tone','Level']],['MW-OCD',['Gate','Gain','Tone','Type','Mode','Level']],['MW-RAT',['Gate','Gain','Filter','Level']],['MW-MUFF',['Gate','Sustain','Tone','Level']],['MW-FACE',['Gate','Fuzz','Level']]],
+AMP:['1J900_CL','2FD_CL','3JC120_CL','4BLUE_OD','5RAT_OD','6M-VAVE_OD','7SUPA_OD','8DARKS_DS','9J900_DS','10JHS_DS','11EVH_5150','12FRIMAN','13XC_DS','14ROOM40','15JVM','16AgDb750_BS','17ApSVT_BS','18PjBuddy_BS','19DgXu_BS','20MarkLm_BS'].map(n=>[n,K5]),
+MOD:[['Chorus',['Speed','Depth','Mix']],['Phaser',['Speed','MidCut','Reso','Fb']],['Tremolo',['Speed','Depth','Level']],['Flanger',['Speed','Depth','Fb','Mix']],['Vibrato',['Speed','Depth']],['Univibe',['Speed','Depth','Mix']],['Autofilter',['Speed','Min','Max','Mix','Fb']]],
+DLY:[['Analog',['Time','Fb','Mix','Phaser','Pitch']],['Duck',['Time','Fb','Mix','Unpack','Speed','Depth']],['Dtape',['Time','Fb','Mix','Grit','Speed','Depth']],['Dual',['Time','Fb','Mix','T-Mode','Speed','Depth']],['Lofi',['Time','Fb','Mix','Grit','Speed','Depth']]],
+REV:[['Room',[...KR,'Depth']],['Hall',[...KR,'Depth']],['Swell',[...KR,'RiseT']],['Spring',[...KR,'Combs']],['Shimmer',['Decay','Mix','Tone','Pitch','Amt']],['Cloud',[...KR,'Diff']]],
+CAB:['1AC-SeVin','2JVM_1960_57','3V30_MD421','4G12-EVH_CT','5HIFI_OK','6WANGS212_ECM','7VOX_AC30','8FRMAN112','9MeOSick-III','10SoldSC412','11FD_TW1980','12MESA_412','13HIW412SWF','14Recto_112','15JC120_BOX','16Agula410','17AgSVT410','18DgDG212N','19MbSway210','20Tace412'].map(n=>[n,KC])};
+
+const P=(name,vol,b)=>({name,vol,chain:[0,1,2,3,4,5],blocks:b.map(([on,m,k])=>({on,m,k:[...k,0,0,0,0,0,0].slice(0,6)}))});
+const LIB=[
+P('Sheila on 7 - Seberapa Pantas (bait, crunch)',60,[[1,0,[90,92]],[1,1,[35,65,50,60,60]],[1,0,[3,50,15]],[0,4,[58,12,15,5,50,50]],[1,0,[40,7,80,80,40]],[1,2,[80,0,100]]]),
+P('Sheila on 7 - Seberapa Pantas (reff dan melodi)',60,[[1,1,[90,92]],[1,1,[55,65,50,65,60]],[0,0,[3,50,50]],[1,0,[58,12,15,5,50,50]],[1,0,[40,7,80,80,40]],[1,2,[80,0,100]]]),
+P('Contoh: preset 16 dari pedal',60,[[1,1,[90,92]],[1,1,[65,65,50,50,50]],[0,0,[3,50,50]],[1,4,[58,12,15,5,50,50]],[1,0,[40,7,80,80,40]],[1,2,[80,0,100]]]),
+P('Clean jernih (pop, akustik-ish)',60,[[1,0,[40]],[1,2,[20,60,50,55,60]],[1,0,[30,40,25]],[0,0,[35,20,15,0,0]],[1,1,[45,20,20,70,40]],[1,14,[80,10,90]]]),
+P('Crunch rock 90an',60,[[1,1,[60,40]],[1,3,[55,60,55,60,60]],[0,0,[30,40,25]],[1,0,[40,20,15,0,0]],[1,0,[35,15,20,70,30]],[1,6,[80,10,85]]]),
+P('Distorsi rock / metal',55,[[1,0,[65]],[1,10,[70,55,60,45,60]],[0,0,[30,40,25]],[0,0,[40,20,15,0,0]],[1,0,[30,10,30,65,30]],[1,11,[80,20,80]]]),
+P('Lead melodi (sustain + delay)',60,[[1,4,[50,60,55,60]],[1,5,[65,60,55,65,60]],[0,0,[30,40,25]],[1,0,[45,30,25,0,0]],[1,1,[50,25,20,70,40]],[1,9,[80,15,85]]])];
+
+let cur=structuredClone(LIB[0]);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=v=>Math.max(0,Math.min(100,Math.round(+v||0)));
+function say(id,text,kind){const e=$(id);e.textContent=text||'';e.className='msg '+(kind||'info');}
+function log(t){const e=$('log');e.textContent+=t+'\n';e.scrollTop=e.scrollHeight;}
+
+let userPresets=[];
+function fillLib(sel){
+  const all=[...LIB,...userPresets];
+  $('lib').innerHTML=all.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');
+  if(sel!=null)$('lib').value=sel;
+}
+$('lib').onchange=()=>{cur=structuredClone([...LIB,...userPresets][+$('lib').value]);render();};
+$('vol').onchange=()=>{cur.vol=clamp($('vol').value);$('vol').value=cur.vol;};
+
+function render(){
+  $('vol').value=cur.vol;
+  $('chain').innerHTML=cur.chain.map(b=>{
+    const n=NAMES[b],bl=cur.blocks[b],list=MODELS[n],kn=(list[bl.m]||list[0])[1];
+    return `<div class="card blk ${bl.on?'':'off'}" style="--c:var(--${n})" data-b="${b}">
+      <div class="row"><h3>${n}</h3>
+      <select data-act="m" aria-label="Model ${n}">${list.map((x,i)=>`<option value="${i}"${i===bl.m?' selected':''}>${esc(x[0])}</option>`).join('')}</select>
+      <label class="sw" title="Nyala/mati"><input type="checkbox" data-act="on" aria-label="${n} nyala"${bl.on?' checked':''}><span></span></label></div>
+      ${kn.map((k,i)=>`<label class="knob"><span>${esc(k)}</span><input type="range" min="0" max="100" value="${bl.k[i]}" data-act="k" data-k="${i}"><output>${bl.k[i]}</output></label>`).join('')}
+    </div>`;}).join('');
+}
+$('chain').addEventListener('input',e=>{
+  const t=e.target,card=t.closest('[data-b]');if(!card)return;const bl=cur.blocks[+card.dataset.b];
+  if(t.dataset.act==='k'){bl.k[+t.dataset.k]=+t.value;t.nextElementSibling.textContent=t.value;}
+  if(t.dataset.act==='on'){bl.on=t.checked?1:0;card.classList.toggle('off',!bl.on);}
+});
+$('chain').addEventListener('change',e=>{
+  const t=e.target,card=t.closest('[data-b]');if(!card||t.dataset.act!=='m')return;
+  const bl=cur.blocks[+card.dataset.b];bl.m=+t.value;render();
+});
+
+/* ---------- preset body (92 bytes) ---------- */
+function encode(p){
+  const b=new Uint8Array(92),w=(a,v)=>{b[a]=v&255;b[a+1]=v>>8&255;};
+  w(0,clamp(p.vol));p.chain.forEach((x,i)=>b[2+i]=x);
+  p.blocks.forEach((bl,i)=>{b[8+i]=bl.on?1:0;b[14+i]=bl.m;bl.k.forEach((v,k)=>w(20+i*12+k*2,clamp(v)));});
+  return b;
+}
+function decode(b,name){
+  const r=a=>b[a]|b[a+1]<<8;
+  if(b.length!==92)throw new Error('File bukan preset Pocket Amp (harus 92 byte).');
+  const chain=[...b.slice(2,8)];if(chain.some(x=>x>5))throw new Error('Urutan blok di file tidak dikenal.');
+  return{name,vol:Math.min(100,r(0)),chain,blocks:NAMES.map((n,i)=>({on:b[8+i]?1:0,m:b[14+i]<MODELS[n].length?b[14+i]:0,k:[0,1,2,3,4,5].map(k=>Math.min(100,r(20+i*12+k*2)))}))};
+}
+
+/* ---------- M-EFCS packets (from Pocket AMP Tools, measured on V1.05) ---------- */
+const seal=a=>{let s=0;for(let i=5;i<a.length-1;i++)s+=a[i];a[a.length-1]=255-(s%256);return new Uint8Array(a);};
+const pkt={
+  readLive:()=>seal([0,0x59,0x23,8,0,0,4,0,0,0,0x10,92,0,0,0]),
+  knob:(b,k,v)=>seal([0,0x59,0x22,0x0A,0,0,4,20+b*12+k*2,0,0,0x10,2,0,0,v,0,0]),
+  toggle:(b,on)=>seal([0,0x59,0x22,9,0,0,4,8+b,0,0,0x10,1,0,0,on?1:0,0]),
+  model:(b,m)=>seal([0,0x59,0x22,9,0,0,4,14+b,0,0,0x10,1,0,0,m,0]),
+  routing:o=>seal([0,0x59,0x22,0x0E,0,0,4,2,0,0,0x10,6,0,0,...o,0])};
+const chainOk=o=>o.length===6&&new Set(o).size===6&&o.every(x=>x>=0&&x<=5)&&new Set([o[0],o[1]]).size===2&&[0,1].every(x=>o.slice(0,2).includes(x));
+const isAck=p=>p.length===8&&p[2]===0&&p[3]===1&&p[7]===0xFF;
+
+/* ---------- Bluetooth ---------- */
+const SVC=0xae40,WR=0xae41,NT=0xae42;
+let dev=null,wch=null,buf=[],waiters=[],noResp=true;
+function onNotify(e){
+  const v=new Uint8Array(e.target.value.buffer);buf.push(...v);
+  for(;;){
+    let s=-1;for(let i=0;i+1<buf.length;i++)if(buf[i]===0&&buf[i+1]===0x59){s=i;break;}
+    if(s<0){buf=buf.length&&buf[buf.length-1]===0?[0]:[];return;}
+    buf=buf.slice(s);if(buf.length<5)return;
+    const total=(buf[3]|buf[4]<<8)+7;
+    if(total<8||total>1100){buf=buf.slice(1);continue;}
+    if(buf.length<total)return;
+    const p=buf.slice(0,total);let sum=0;for(let i=5;i<p.length-1;i++)sum+=p[i];
+    if(p[p.length-1]!==255-(sum%256)){buf=buf.slice(1);continue;}
+    buf=buf.slice(total);
+    const w=waiters.findIndex(x=>x.want(p));if(w>=0)waiters.splice(w,1)[0].done(p);
+  }
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function exchange(p,want,tries=3){
+  for(let t=0;t<tries;t++){
+    buf=[];
+    const got=new Promise(res=>{const w={want,done:res};waiters.push(w);setTimeout(()=>{const i=waiters.indexOf(w);if(i>=0){waiters.splice(i,1);res(null);}},1200);});
+    for(let i=0;i<p.length;i+=20){const c=p.slice(i,i+20);
+      if(noResp&&wch.writeValueWithoutResponse){try{await wch.writeValueWithoutResponse(c);continue;}catch(e){if(e&&e.name!=='NotSupportedError')throw e;noResp=false;}}
+      await wch.writeValue(c);}
+    const r=await got;if(r)return r;
+  }
+  return null;
+}
+async function readLive(){
+  const q=pkt.readLive();
+  const r=await exchange(q,p=>p.length===14+92+1&&p[2]===0x23&&[6,7,8,9,10,11,12,13].every(i=>p[i]===q[i]));
+  if(!r)throw new Error('Pedal tidak menjawab saat dibaca.');
+  return decode(Uint8Array.from(r.slice(14,106)),'Dari pedal (preset aktif)');
+}
+async function write(p,what){if(!await exchange(p,isAck))throw new Error('Pedal tidak mengonfirmasi: '+what+'.');}
+
+function setConn(on,name){
+  $('pill').classList.toggle('on',on);$('pillTxt').textContent=on?('Tersambung: '+(name||'Pocket AMP')):'Belum tersambung';
+  $('btnSend').disabled=$('btnRead').disabled=!on;$('btnConnect').textContent=on?'Putuskan':'Sambungkan';
+}
+async function connect(){
+  if(dev&&dev.gatt.connected){dev.gatt.disconnect();return;}
+  if(!navigator.bluetooth){say('connMsg','Browser ini tidak punya Web Bluetooth. Buka halaman ini di Chrome Android atau Chrome di laptop. Kalau tetap tidak bisa, pakai tombol Unduh .bkx (zip).','bad');return;}
+  try{
+    say('connMsg','Mencari Pocket AMP_BLE…','info');
+    dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'Pocket AMP'},{services:[SVC]}],optionalServices:[SVC]});
+    dev.addEventListener('gattserverdisconnected',()=>{setConn(false);log('Sambungan terputus.');});
+    let srv;
+    try{srv=await dev.gatt.connect();}catch(e){await sleep(700);srv=await dev.gatt.connect();}
+    const s=await srv.getPrimaryService(SVC);
+    wch=await s.getCharacteristic(WR);const n=await s.getCharacteristic(NT);
+    n.addEventListener('characteristicvaluechanged',onNotify);await n.startNotifications();
+    setConn(true,dev.name);say('connMsg','Tersambung. Tekan Kirim untuk mencoba settingan di pedal.','ok');log('Tersambung ke '+(dev.name||'pedal')+'.');
+  }catch(e){
+    const m=String(e&&e.message||e);
+    if(e&&e.name==='NotFoundError'&&/cancel/i.test(m)){say('connMsg','Pemilihan perangkat dibatalkan.','info');return;}
+    if(e&&(e.name==='SecurityError'||/permission|policy|disallowed|not allowed/i.test(m)))
+      say('connMsg','Halaman ini dibuka di dalam bingkai yang belum mengizinkan Bluetooth, jadi tidak bisa menyambung dari sini. Pakai Unduh .bkx (zip) untuk sementara. Detail: '+m,'bad');
+    else say('connMsg','Gagal menyambung: '+m+'. Pastikan aplikasi Pocket AMP sudah ditutup dan pedal menyala, lalu coba lagi.','bad');
+    setConn(false);
+  }
+}
+$('btnConnect').onclick=connect;
+
+let busy=false;
+$('btnSend').onclick=async()=>{
+  if(busy)return;busy=true;$('btnSend').disabled=true;say('sendMsg','Mengirim…','info');
+  try{
+    const live=await readLive();let n=0;
+    if(cur.chain.join()!==live.chain.join()){
+      if(chainOk(cur.chain)){await write(pkt.routing(cur.chain),'urutan blok');n++;}
+      else log('Urutan blok dilewati: FX dan AMP harus di dua posisi pertama.');
+    }
+    for(let b=0;b<6;b++){
+      const want=cur.blocks[b],have=live.blocks[b],n_=NAMES[b];
+      let haveK=have.k;
+      if(want.m!==have.m){await write(pkt.model(b,want.m),n_+' model');n++;await sleep(60);haveK=(await readLive()).blocks[b].k;}
+      if(want.on!==have.on){await write(pkt.toggle(b,want.on),n_+' nyala/mati');n++;}
+      const used=MODELS[n_][want.m][1].length;
+      for(let k=0;k<used;k++)if(clamp(want.k[k])!==haveK[k]){await write(pkt.knob(b,k,clamp(want.k[k])),n_+' '+MODELS[n_][want.m][1][k]);n++;}
+    }
+    const chk=await readLive();
+    const bad=[];for(let b=0;b<6;b++){const w=cur.blocks[b],h=chk.blocks[b];
+      if(w.m!==h.m||w.on!==h.on||MODELS[NAMES[b]][w.m][1].some((_,k)=>clamp(w.k[k])!==h.k[k]))bad.push(NAMES[b]);}
+    log(`Terkirim ${n} perubahan untuk "${cur.name}".`);
+    if(bad.length)say('sendMsg','Terkirim, tapi blok '+bad.join(', ')+' terbaca berbeda di pedal. Coba kirim sekali lagi.','bad');
+    else say('sendMsg',`Masuk ke pedal dan sudah dicek ulang (${n} perubahan). Volume preset tidak ikut, atur dengan tombol VOL di pedal.`,'ok');
+  }catch(e){say('sendMsg',String(e.message||e),'bad');log('Gagal: '+(e.message||e));}
+  busy=false;$('btnSend').disabled=!(dev&&dev.gatt.connected);
+};
+$('btnRead').onclick=async()=>{
+  try{const p=await readLive();userPresets.push(p);fillLib(LIB.length+userPresets.length-1);cur=structuredClone(p);render();say('sendMsg','Preset aktif di pedal sudah dimuat ke editor.','ok');}
+  catch(e){say('sendMsg',String(e.message||e),'bad');}
+};
+
+/* ---------- files ---------- */
+const slug=s=>s.normalize('NFKD').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_').slice(0,60)||'preset';
+let crcT;function crc32(d){if(!crcT){crcT=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;crcT[n]=c>>>0;}}
+  let c=0xFFFFFFFF;for(const x of d)c=crcT[(c^x)&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+function zip(name,data){
+  const nm=new TextEncoder().encode(name),crc=crc32(data),L=30+nm.length,C=46+nm.length,out=new Uint8Array(L+data.length+C+22),v=new DataView(out.buffer);
+  const hdr=(o,sig,central)=>{v.setUint32(o,sig,true);let p=o+4;if(central){v.setUint16(p,20,true);p+=2;}
+    v.setUint16(p,20,true);v.setUint16(p+2,0x0800,true);v.setUint16(p+4,0,true);v.setUint16(p+6,0,true);v.setUint16(p+8,0x21,true);
+    v.setUint32(p+10,crc,true);v.setUint32(p+14,data.length,true);v.setUint32(p+18,data.length,true);v.setUint16(p+22,nm.length,true);return p+24;};
+  let p=hdr(0,0x04034b50,false);v.setUint16(p,0,true);out.set(nm,p+2);out.set(data,L);
+  const c0=L+data.length;p=hdr(c0,0x02014b50,true);v.setUint16(p,0,true);v.setUint16(p+2,0,true);out.set(nm,p+16);
+  const e=c0+C;v.setUint32(e,0x06054b50,true);v.setUint16(e+8,1,true);v.setUint16(e+10,1,true);v.setUint32(e+12,C,true);v.setUint32(e+16,c0,true);
+  return out;
+}
+let dl=null;
+$('btnZip').onclick=async()=>{
+  const name=slug(cur.name);
+  if(!dl){if(window.claude){say('sendMsg','Fitur unduh belum siap. Coba lagi sebentar.','bad');return;}
+    const u=URL.createObjectURL(new Blob([encode(cur)],{type:'application/octet-stream'})),a=document.createElement('a');
+    a.href=u;a.download=name+'.bkx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+    say('sendMsg','File '+name+'.bkx terunduh. Impor di aplikasi M-EFCS dari layar Param.','ok');return;}
+  try{await dl.save({filename:name+'.zip',data:zip(name+'.bkx',encode(cur))});say('sendMsg','Zip tersimpan. Ekstrak dulu, lalu impor '+name+'.bkx di aplikasi Pocket AMP.','ok');}
+  catch(e){if(e&&e.code==='declined')say('sendMsg','Unduhan dibatalkan.','info');
+    else if(e&&e.code==='host_unavailable')say('sendMsg','Aplikasi Claude di HP ini tidak bisa menyimpan file. Buka halaman ini di browser.','bad');
+    else say('sendMsg','Gagal mengunduh: '+(e&&(e.message||e.code)||e),'bad');}
+};
+function asJson(p){const o={name:p.name,volume:p.vol,chain:p.chain.map(b=>NAMES[b]),blocks:{}};
+  NAMES.forEach((n,i)=>{const bl=p.blocks[i],m=MODELS[n][bl.m];o.blocks[n]={on:!!bl.on,model:m[0],knobs:bl.k.slice(0,6)};});o.eq={on:false,position:'tail',bands:[0,0,0,0,0]};return o;}
+$('btnJson').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(asJson(cur),null,2));say('sendMsg','JSON preset tersalin.','ok');}catch(e){say('sendMsg','Tidak bisa menyalin di tampilan ini.','bad');}};
+$('btnOpen').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;
+  try{const p=decode(new Uint8Array(await f.arrayBuffer()),f.name.replace(/\.bkx$/i,''));userPresets.push(p);fillLib(LIB.length+userPresets.length-1);cur=structuredClone(p);render();say('sendMsg','File '+f.name+' dimuat.','ok');}
+  catch(e){say('sendMsg',String(e.message||e),'bad');}$('file').value='';};
+
+/* ---------- ask Claude ---------- */
+function fromJson(o,fallbackName){
+  if(!o||typeof o!=='object'||!o.blocks)throw new Error('Jawaban tidak berisi preset.');
+  const p={name:String(o.name||fallbackName).slice(0,80),vol:clamp(o.volume??60),chain:[0,1,2,3,4,5],blocks:[]};
+  NAMES.forEach(n=>{const b=o.blocks[n]||{},list=MODELS[n];let m=list.findIndex(x=>x[0].toLowerCase()===String(b.model||'').toLowerCase());if(m<0)m=0;
+    const kn=list[m][1],k=[0,0,0,0,0,0];kn.forEach((name,j)=>{const v=Array.isArray(b.knobs)?(b.knobs[j]&&typeof b.knobs[j]==='object'?b.knobs[j].value:b.knobs[j]):b.knobs&&(b.knobs[name]??Object.entries(b.knobs).find(([a])=>a.toLowerCase()===name.toLowerCase())?.[1]);k[j]=clamp(v??50);});
+    p.blocks.push({on:b.on===false||b.on===0?0:1,m,k});});
+  return p;
+}
+const catalog=NAMES.map(n=>n+': '+MODELS[n].map(([m,k])=>`${m} (${k.join(', ')})`).join('; ')).join('\n');
+let sample=null;
+$('btnAsk').onclick=async()=>{
+  const song=$('song').value.trim();if(!song){say('askMsg','Tulis judul lagunya dulu.','info');return;}
+  const part=$('part').value;$('btnAsk').disabled=true;say('askMsg','Claude sedang memilih settingan…','info');
+  const prompt=`Kamu ahli tone gitar. Buat satu preset untuk M-VAVE Pocket Amp supaya gitar elektrik terdengar mirip lagu "${song}", bagian: ${part}.
+Pedal punya 6 blok berurutan FX, AMP, MOD, DLY, REV, CAB. Pilih tepat satu model per blok dari daftar ini (nama harus persis), dan isi setiap knob model itu dengan angka 0 sampai 100:
+${catalog}
+Blok yang tidak dipakai di lagu itu set "on": false. Volume preset 0 sampai 100 (biasanya 50 sampai 65).
+Jawab HANYA JSON tanpa teks lain, bentuknya:
+{"name":"<penyanyi - judul (bagian)>","volume":60,"blocks":{"FX":{"on":true,"model":"Noise Gate","knobs":{"Gate":40}},"AMP":{...},"MOD":{...},"DLY":{...},"REV":{...},"CAB":{...}},"catatan":"<satu kalimat bahasa Indonesia: alasan pilihan dan tips main>"}`;
+  try{
+    const r=await sample(prompt,{modelTier:'default'});
+    const t=r.text,s=t.indexOf('{'),e=t.lastIndexOf('}');if(s<0||e<s)throw new Error('Jawaban tidak berisi JSON.');
+    const o=JSON.parse(t.slice(s,e+1));const p=fromJson(o,song+' ('+part+')');
+    userPresets.push(p);fillLib(LIB.length+userPresets.length-1);cur=structuredClone(p);render();
+    say('askMsg',(o.catatan?String(o.catatan)+' ':'')+'Sudah dimuat ke editor. Cek dulu, lalu kirim.','ok');
+  }catch(e){
+    if(e&&e.code==='not_granted'){$('askBox').classList.add('hide');say('askMsg','Fitur minta settingan tidak diizinkan di tampilan ini.','info');}
+    else if(e&&e.code==='rate_limited')say('askMsg','Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.','bad');
+    else say('askMsg','Gagal membuat settingan: '+(e&&(e.message||e.code)||e),'bad');
+  }
+  $('btnAsk').disabled=false;
+};
+
+fillLib(0);render();
+if(navigator.bluetooth&&navigator.bluetooth.getAvailability)navigator.bluetooth.getAvailability().then(a=>{if(!a)say('connMsg','Bluetooth di perangkat ini mati atau tidak tersedia.','info');}).catch(()=>{});
+let tries=0;const hook=()=>{
+  if(window.claude&&window.claude.use){
+    window.claude.use('downloads').then(d=>{dl=d;if(d)$('btnZip').textContent='Unduh .bkx (zip)';}).catch(()=>{});
+    window.claude.use('sample').then(s=>{sample=s;if(s)$('askBox').classList.remove('hide');}).catch(()=>{});
+  }else if(++tries<40)setTimeout(hook,250);else $('btnZip').textContent='Unduh .bkx';};
+hook();
+}
+</script>
+</body>
+</html>

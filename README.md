@@ -17,6 +17,7 @@ Aplikasi latihan band buat HP (PWA):
 - **Video**: rekam kamera depan/belakang sekaligus; cover video split screen 1–4 kotak; ekspor **Cover** (rekaman + backing tanpa gitar asli) sebagai WAV/MP3
   atau video vertikal 1080×1920 (MP4 kalau HP mendukung), dengan auto-seimbang volume, kompresor, reverb, fade, potong
 - Hasil disimpan di HP, jadi latihan bisa **offline**
+- **Settingan Pocket Amp** (`web/pocket-amp/`): pilih atau minta settingan efek per lagu, kirim langsung ke M-VAVE Pocket Amp lewat Bluetooth (Chrome Android), atau unduh file `.bkx` buat diimpor di M-EFCS. Dibuka dari ikon ampli di bar atas daftar lagu
 
 ## Cara kerja (gratis, pakai GitHub)
 
