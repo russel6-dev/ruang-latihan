@@ -90,6 +90,15 @@ ol{padding-left:1.3em}li{margin:4px 0}
   <div class="log" id="log" aria-live="polite"></div>
 </div>
 
+<h2>Ekspor file</h2>
+<div class="card">
+  <div class="fx-actions">
+    <button class="main wide" id="btnNux">Unduh .nuxpreset</button>
+  </div>
+  <p class="small" style="margin-top:10px">File untuk diimpor di NUX QuickTone (komputer yang tersambung ke pedal). Model tiap modul, nyala/mati dan nama preset diambil dari dua contoh preset yang kamu kirim. Posisi nilai knob masih tebakan, dan kabinet ikut contoh, jadi cek lagi di QuickTone sebelum disimpan. Coba dulu di slot preset yang tidak dipakai.</p>
+  <div class="msg" id="nuxMsg"></div>
+</div>
+
 <details>
   <summary>Cara sambung lewat USB</summary>
   <ol>
@@ -117,6 +126,7 @@ ol{padding-left:1.3em}li{margin:4px 0}
 const ORDER=['NR','CMP','EFX','AMP','CAB','MOD','DLY','RVB'];
 const NAMA={NR:'Noise gate',CMP:'Kompresor',EFX:'Drive',AMP:'Ampli',CAB:'Kabinet',MOD:'Modulasi',DLY:'Delay',RVB:'Reverb'};
 const S=(name,note,b)=>({name,note,b});
+const SHORT=['SO7 Pantas Bait','SO7 Pantas Reff','Clean Jernih','Crunch 90an','Distorsi Rock','Lead Melodi']; // nama di layar pedal, maks 15 huruf
 const LIB=[
 S('Sheila on 7 - Seberapa Pantas (bait, crunch)','Crunch tipis dari ampli, chorus halus. Petik dengan tenaga sedang.',{
  NR:['NR',{SENS:30,DECAY:40}],
@@ -283,8 +293,40 @@ async function read(){
   say('Isi preset di pedal: '+Object.keys(CCN).map(k=>k+' '+nameOf(k,got[k])).join(', '),'ok');
   log('Data preset ('+d.length+' byte): '+hex(d));
 }
+
+/* ---------- Ekspor .nuxpreset (MG-300 generasi pertama) ----------
+   Dari dua contoh file (BLONDIE CALL ME, M.Friedman): ukuran 8381 byte, isi preset = data SysEx
+   "70 12" bergeser 33 byte. Model modul di byte 43..50 (CMP,EFX,AMP,EQ,NR,MOD,DLY,RVB; 1 = model
+   pertama, 0 = mati), panjang nama di 110, nama di 111..125 dengan huruf khusus NUX.
+   Blok knob 7 byte mulai 53 (byte pertama tidak diubah, lalu 6 nilai). Urutan knob = tebakan. */
+const NUX_TPL='vSAAABEAAABNRzMwMCBQcmVzZXQgRGF0YaAgAAABAAAAGgAAAGYAAAAAAAAFDAABAAQDDQICURQAAAAAM1oyCgAAABZGPDwoUEEGMjIyMjIyAh4eAAAAACQyMgQBAAA1LR4UBwEAEhQZAAAAAAIKDEcFKyIeHSYaJwAAAAAAAAAAEAAAAAAAAAAAAAAUAAcIMgAAAAAAAAAAAAAAAAAAAA==';
+const NUX_CH='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 ?!-\':&@,.';
+const NUX_MOD=['CMP','EFX','AMP','EQ','NR','MOD','DLY','RVB'];
+const NUX_KNOB={CMP:54,EFX:61,AMP:68,EQ:75,NR:82,MOD:89,DLY:96,RVB:103};
+const NUX_RVBCNT={ROOM:0x13,PLATE:0x12};
+function nuxName(t){return Array.from(String(t).slice(0,15),c=>{const i=NUX_CH.indexOf(c);return i<0?62:i;});}
+function buildNux(s,short){
+  const f=new Uint8Array(8381);const t=atob(NUX_TPL);for(let i=0;i<t.length;i++)f[i]=t.charCodeAt(i);
+  const w=wanted(s);
+  NUX_MOD.forEach((k,i)=>{f[43+i]=w[k];});
+  for(const k of NUX_MOD){const v=s.b[k];if(!v)continue;
+    Object.entries(v[1]).slice(0,6).forEach(([p,n],j)=>{f[NUX_KNOB[k]+j]=p==='BRIGHT'?(n>=50?1:0):Math.max(0,Math.min(100,Math.round(n)));});}
+  if(s.b.RVB&&NUX_RVBCNT[s.b.RVB[0]])f[102]=NUX_RVBCNT[s.b.RVB[0]];
+  const nm=nuxName(short);f[110]=nm.length;for(let i=0;i<15;i++)f[111+i]=i<nm.length?nm[i]:0;
+  return f;
+}
+function exportNux(){
+  const i=+$('lib').value,s=LIB[i],short=SHORT[i]||'FxGen';
+  try{
+    const f=buildNux(s,short);
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([f],{type:'application/octet-stream'}));
+    a.download=short+'.nuxpreset';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    const e=$('nuxMsg');e.textContent='Terunduh: '+short+'.nuxpreset';e.className='msg ok';
+  }catch(err){const e=$('nuxMsg');e.textContent='Gagal membuat file: '+err.message;e.className='msg bad';}
+}
+$('btnNux').onclick=exportNux;
 $('btnConnect').onclick=connect;$('btnSend').onclick=send;$('btnRead').onclick=read;
-window.__MG300={LIB,ORDER,MLIST,CCN,wanted,typesFrom};
+window.__MG300={LIB,ORDER,MLIST,CCN,wanted,typesFrom,buildNux,SHORT};
 }
 </script>
 </body>
