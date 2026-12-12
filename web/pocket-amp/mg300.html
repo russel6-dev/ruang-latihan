@@ -168,9 +168,9 @@ S('Sheila on 7 - Seberapa Pantas (reff dan melodi)','Overdrive didorong, delay p
  CAB:['G12M 412',{LEVEL:60,'LOW CUT':10,'HIGH CUT':85}],
  DLY:['DIGITAL',{'E.LEVEL':25,'F.BACK':25,'D.TIME':45}],
  RVB:['ROOM',{DECAY:35,TONE:50,LEVEL:25}]}),
-Object.assign(S('My Chemical Romance - I\'m Not Okay (bait)','Ampli gaya Marshall tanpa modulasi. Nilai perkiraan.',{ NR:['NR',{SENS:40,DECAY:40}], AMP:['PLEXI 100W',{GAIN:55,PRES:50,LEVEL:60,BASS:55,MIDDLE:60,TREB:60}], CAB:['GREEN 412',{LEVEL:60,'LOW CUT':10,'HIGH CUT':85}], RVB:['ROOM',{DECAY:35,TONE:50,LEVEL:15}]}),{short:'NotOkay Bait'}),
-Object.assign(S('My Chemical Romance - I\'m Not Okay (reff)','Ampli gaya Marshall tanpa modulasi. Nilai perkiraan.',{ NR:['NR',{SENS:40,DECAY:40}], AMP:['PLEXI 100W',{GAIN:70,PRES:50,LEVEL:60,BASS:55,MIDDLE:65,TREB:60}], CAB:['GREEN 412',{LEVEL:60,'LOW CUT':10,'HIGH CUT':85}], RVB:['ROOM',{DECAY:35,TONE:50,LEVEL:15}]}),{short:'NotOkay Reff'}),
-Object.assign(S('My Chemical Romance - I\'m Not Okay (solo)','Delay 333 ms (seperempat ketukan di 180 BPM). Nilai perkiraan.',{ NR:['NR',{SENS:40,DECAY:40}], AMP:['PLEXI 100W',{GAIN:70,PRES:50,LEVEL:60,BASS:55,MIDDLE:65,TREB:60}], CAB:['GREEN 412',{LEVEL:60,'LOW CUT':10,'HIGH CUT':85}], DLY:['ANALOG',{RATE:33,ECHO:20,INTEN:20}], RVB:['ROOM',{DECAY:35,TONE:50,LEVEL:15}]}),{short:'NotOkay Solo'}),
+Object.assign(S('My Chemical Romance - I\'m Not Okay (bait)','Distorsi tebal gaya Marshall JCM2000, didorong overdrive. Hampir tanpa reverb. Nilai perkiraan.',{ NR:['NR',{SENS:45,DECAY:35}], EFX:['T SCREAMER',{DRIVE:15,TONE:60,LEVEL:75}], AMP:['BRIT 2000',{GAIN:75,PRES:60,LEVEL:60,BASS:60,MIDDLE:55,TREB:70}], CAB:['GREEN 412',{LEVEL:60,'LOW CUT':15,'HIGH CUT':80}], RVB:['ROOM',{DECAY:30,TONE:50,LEVEL:8}]}),{short:'NotOkay Bait'}),
+Object.assign(S('My Chemical Romance - I\'m Not Okay (reff)','Distorsi tebal gaya Marshall JCM2000, didorong overdrive. Hampir tanpa reverb. Nilai perkiraan.',{ NR:['NR',{SENS:45,DECAY:35}], EFX:['T SCREAMER',{DRIVE:15,TONE:60,LEVEL:75}], AMP:['BRIT 2000',{GAIN:80,PRES:60,LEVEL:60,BASS:60,MIDDLE:55,TREB:70}], CAB:['GREEN 412',{LEVEL:60,'LOW CUT':15,'HIGH CUT':80}], RVB:['ROOM',{DECAY:30,TONE:50,LEVEL:8}]}),{short:'NotOkay Reff'}),
+Object.assign(S('My Chemical Romance - I\'m Not Okay (solo)','Delay 331 ms (seperempat ketukan di 181 BPM), tipis. Nilai perkiraan.',{ NR:['NR',{SENS:45,DECAY:35}], EFX:['T SCREAMER',{DRIVE:15,TONE:60,LEVEL:75}], AMP:['BRIT 2000',{GAIN:82,PRES:60,LEVEL:60,BASS:60,MIDDLE:62,TREB:70}], CAB:['GREEN 412',{LEVEL:60,'LOW CUT':15,'HIGH CUT':80}], DLY:['ANALOG',{RATE:33,ECHO:15,INTEN:15}], RVB:['ROOM',{DECAY:30,TONE:50,LEVEL:8}]}),{short:'NotOkay Solo'}),
 Object.assign(S('My Chemical Romance - Teenagers (riff dan bait)','Treble agak naik supaya palm-mute tegas. Nilai perkiraan.',{ NR:['NR',{SENS:40,DECAY:40}], AMP:['PLEXI 100W',{GAIN:50,PRES:50,LEVEL:60,BASS:50,MIDDLE:60,TREB:65}], CAB:['GREEN 412',{LEVEL:60,'LOW CUT':10,'HIGH CUT':85}], RVB:['ROOM',{DECAY:35,TONE:50,LEVEL:10}]}),{short:'Teenagers Bait'}),
 Object.assign(S('My Chemical Romance - Teenagers (reff)','Ampli gaya Marshall tanpa modulasi. Nilai perkiraan.',{ NR:['NR',{SENS:40,DECAY:40}], AMP:['PLEXI 100W',{GAIN:60,PRES:50,LEVEL:60,BASS:50,MIDDLE:60,TREB:65}], CAB:['GREEN 412',{LEVEL:60,'LOW CUT':10,'HIGH CUT':85}], RVB:['ROOM',{DECAY:35,TONE:50,LEVEL:10}]}),{short:'Teenagers Reff'}),
 Object.assign(S('My Chemical Romance - Teenagers (solo)','Delay 536 ms (seperempat ketukan di 112 BPM). Nilai perkiraan.',{ NR:['NR',{SENS:40,DECAY:40}], AMP:['PLEXI 100W',{GAIN:60,PRES:50,LEVEL:60,BASS:50,MIDDLE:60,TREB:65}], CAB:['GREEN 412',{LEVEL:60,'LOW CUT':10,'HIGH CUT':85}], DLY:['ANALOG',{RATE:54,ECHO:20,INTEN:15}], RVB:['ROOM',{DECAY:35,TONE:50,LEVEL:10}]}),{short:'Teenagers Solo'}),
@@ -245,7 +245,7 @@ const CARI_GENRE={
  indie:{n:'Indie / shoegaze',amp:'crunch',drive:45,mod:'chorus',modMix:35,dly:'tape',dlyMix:35,dlyFb:45,rev:'hall',revMix:45,bass:50,mid:50,treble:55}
 };
 const CARI_PART={intro:{n:'Intro',drive:-10,dlyMix:5},bait:{n:'Bait',drive:-10},reff:{n:'Reff',drive:8},solo:{n:'Melodi / solo',drive:8,boost:1,mid:10,dlyMix:12,vol:5,dotted:1}};
-/* Judul, genre, perkiraan BPM. Semua nilai perkiraan (I'm Not Okay: 2x dari 90 di Hooktheory). */
+/* Judul, genre, perkiraan BPM. Semua nilai perkiraan. */
 const CARI_SONGS=[
  ['Sheila on 7 - Seberapa Pantas','poprock',128],['Sheila on 7 - Dan','pop',76],['Sheila on 7 - Melompat Lebih Tinggi','poprock',140],
  ['Peterpan - Mungkin Nanti','poprock',124],['Noah - Separuh Aku','pop',76],['Dewa 19 - Kangen','pop',70],
@@ -253,7 +253,7 @@ const CARI_SONGS=[
  ['Padi - Begitu Indah','pop',72],['Ungu - Cinta dalam Hati','poprock',82],['Jamrud - Pelangi di Matamu','hardrock',80],
  ['Naif - Posesif','poprock',120],['Kotak - Pelan-Pelan Saja','poprock',75],["d'Masiv - Cinta Ini Membunuhku",'poprock',130],
  ['/rif - Radja','hardrock',120],['Superman Is Dead - Kuat Kita Bersinar','punk',180],['Seringai - Mengadili Persepsi','metal',150],
- ['My Chemical Romance - I\'m Not Okay','punk',180],['My Chemical Romance - Teenagers','rock90',112]
+ ['My Chemical Romance - I\'m Not Okay','punk',181],['My Chemical Romance - Teenagers','rock90',112]
 ].map(([t,g,bpm])=>({t,g,bpm}));
 const cariC=v=>Math.max(0,Math.min(100,Math.round(+v||0)));
 function cariProfile(g,part,bpm){
